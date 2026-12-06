@@ -1,0 +1,6 @@
+{
+  "name": "Trippy Junction",
+  "description": "Domestic India travel and tourism platform for Uttarakhand, Rajasthan, and Himachal Pradesh with custom itinerary planning, integrated booking and payments, verified state reviews, and local support in Noida Sector 76.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
