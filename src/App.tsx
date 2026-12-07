@@ -5,19 +5,17 @@ import {
   ChevronRight,
   Clock,
   MapPin,
-  Menu,
   Phone,
-  Search,
   ShieldCheck,
   Star,
   Wallet,
-  X,
 } from 'lucide-react';
 import { BookingCheckoutModal, CheckoutTarget } from './components/BookingCheckoutModal';
 import {
   computeCustomDraftPricing,
   CustomItineraryPlanner,
 } from './components/CustomItineraryPlanner';
+import { HeaderMegaMenu } from './components/HeaderMegaMenu';
 import { PackageModal } from './components/PackageModal';
 import { SmartImage } from './components/SmartImage';
 import { StateReviewsSection } from './components/StateReviewsSection';
@@ -36,7 +34,9 @@ import {
   CustomItineraryDraft,
   StateReview,
   StateSlug,
+  StayTier,
   TravelPackage,
+  TripPace,
 } from './types';
 import { formatINR, getDefaultStartDate } from './utils/format';
 
@@ -117,7 +117,6 @@ function createInitialDraft(): CustomItineraryDraft {
 
 export default function App() {
   const [activeStateTab, setActiveStateTab] = useState<'All States' | StateSlug>('All States');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [selectedPkg, setSelectedPkg] = useState<TravelPackage | null>(null);
   const [checkoutTarget, setCheckoutTarget] = useState<CheckoutTarget | null>(null);
@@ -220,7 +219,6 @@ export default function App() {
   }, [activeStateTab]);
 
   const scrollToSection = (id: string) => {
-    setMobileMenuOpen(false);
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
@@ -228,6 +226,37 @@ export default function App() {
   const handleStateExplore = (st: StateSlug) => {
     setActiveStateTab(st);
     scrollToSection('packages');
+  };
+
+  const handleOpenPlannerWithPreset = (
+    state: StateSlug,
+    pace?: TripPace,
+    stayTier?: StayTier
+  ) => {
+    setCustomDraft((prev) => {
+      const nextPace = pace ?? prev.pace;
+      const nextTier = stayTier ?? prev.stayTier;
+      const calc = computeCustomDraftPricing(
+        state,
+        prev.days,
+        prev.travellers,
+        nextTier,
+        prev.transport,
+        []
+      );
+      return {
+        ...prev,
+        state,
+        pace: nextPace,
+        stayTier: nextTier,
+        name: `Custom ${state} ${prev.days}-Day Journey`,
+        selectedAddonIds: [],
+        dayPlans: generateDefaultCustomDays(state, prev.days),
+        totalPrice: calc.totalPrice,
+        pricePerPerson: calc.pricePerPerson,
+      };
+    });
+    scrollToSection('planner');
   };
 
   const handleCustomizeFromPackage = (pkg: TravelPackage) => {
@@ -346,129 +375,15 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900">
-      {/* Top Bar matching reference screenshot: Brand | Nav Links | Call + Search + Plan */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xs border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-          <a
-            href="#top"
-            className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
-          >
-            Trippy <span className="text-blue-600">Junction</span>
-          </a>
-
-          <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-700">
-            <a
-              href="#destinations"
-              className="hover:text-blue-600 transition-colors whitespace-nowrap shrink-0"
-            >
-              Destinations
-            </a>
-            <a
-              href="#packages"
-              className="hover:text-blue-600 transition-colors whitespace-nowrap shrink-0"
-            >
-              Packages
-            </a>
-            <a
-              href="#planner"
-              className="hover:text-blue-600 transition-colors whitespace-nowrap shrink-0"
-            >
-              Customized
-            </a>
-            <a
-              href="#reviews"
-              className="hover:text-blue-600 transition-colors whitespace-nowrap shrink-0"
-            >
-              Reviews
-            </a>
-            <a
-              href="#my-trips"
-              className="hover:text-blue-600 transition-colors whitespace-nowrap shrink-0"
-            >
-              My Trips
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <a
-              href={`tel:${COMPANY_INFO.phone}`}
-              className="hidden sm:inline-flex items-center gap-2.5 pr-2 text-left hover:opacity-80 transition-opacity whitespace-nowrap shrink-0"
-            >
-              <span className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
-                <Phone className="w-4 h-4" />
-              </span>
-              <span className="leading-tight">
-                <span className="block text-[11px] text-slate-500">Call Us</span>
-                <span className="block text-xs font-semibold text-slate-900 tabular-nums">
-                  {COMPANY_INFO.formattedPhone}
-                </span>
-              </span>
-            </a>
-
-            <button
-              type="button"
-              onClick={() => scrollToSection('packages')}
-              aria-label="Browse packages"
-              className="hidden sm:inline-flex w-9 h-9 rounded-full bg-blue-600 text-white items-center justify-center hover:bg-blue-700 transition-colors shrink-0"
-            >
-              <Search className="w-4 h-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => scrollToSection('planner')}
-              className="hidden sm:inline-flex px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-full hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0"
-            >
-              Plan Trip
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label="Toggle navigation menu"
-              className="lg:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
-        </div>
-
-        {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2">
-            {[
-              { label: 'Destinations', id: 'destinations' },
-              { label: 'Packages', id: 'packages' },
-              { label: 'Customized Planner', id: 'planner' },
-              { label: 'State Reviews', id: 'reviews' },
-              { label: 'My Trips', id: 'my-trips' },
-            ].map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => scrollToSection(item.id)}
-                className="block w-full text-left py-2 text-sm font-medium text-slate-700 hover:text-blue-600"
-              >
-                {item.label}
-              </button>
-            ))}
-            <div className="pt-2 flex items-center justify-between gap-3">
-              <a
-                href={`tel:${COMPANY_INFO.phone}`}
-                className="text-xs font-semibold text-slate-800 tabular-nums"
-              >
-                Call {COMPANY_INFO.formattedPhone}
-              </a>
-              <button
-                type="button"
-                onClick={() => scrollToSection('planner')}
-                className="py-2 px-4 text-xs font-semibold text-white bg-blue-600 rounded-full"
-              >
-                Plan Your Trip
-              </button>
-            </div>
-          </div>
-        )}
-      </header>
+      <HeaderMegaMenu
+        packages={PACKAGES}
+        reviews={reviews}
+        bookingsCount={bookings.length}
+        onSelectState={handleStateExplore}
+        onOpenPackage={(pkg) => setSelectedPkg(pkg)}
+        onOpenPlannerWithPreset={handleOpenPlannerWithPreset}
+        onScrollToSection={scrollToSection}
+      />
 
       <main id="top" className="flex-1">
         {/* Hero Section matching reference layout */}
