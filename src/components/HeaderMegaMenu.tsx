@@ -338,7 +338,7 @@ export function HeaderMegaMenu({
     >
       <header className="bg-white/95 backdrop-blur-xs border-b border-slate-200/80 relative z-40">
         <div className="h-[3px] w-full bg-gradient-to-r from-[#E53935] via-[#F59E0B] via-[#0EA5E9] to-[#16A34A]" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
+        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 h-16 flex items-center justify-between gap-6">
           {/* Zone 1: Rearranged Horizontal Brand Logo */}
           <a
             href="#top"
@@ -555,7 +555,7 @@ export function HeaderMegaMenu({
       {/* Full-Width Interactive Mega-Menu Panel directly below header */}
       {activeMenu && (
         <div className="hidden lg:block absolute left-0 right-0 top-full bg-white border-b border-slate-200 shadow-2xl z-30">
-          <div className="max-w-7xl mx-auto px-6 py-7">
+          <div className="w-full px-6 lg:px-10 xl:px-14 py-7">
             {/* 1. GROUP TRIPS MEGA MENU (matching reference screenshot layout) */}
             {activeMenu === 'group' && (
               <div className="grid grid-cols-12 gap-7">

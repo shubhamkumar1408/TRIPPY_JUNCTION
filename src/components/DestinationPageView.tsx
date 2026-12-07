@@ -3,16 +3,20 @@ import {
   ArrowLeft,
   ArrowRight,
   Calendar,
+  Check,
   ChevronRight,
+  Clock,
   MapPin,
   Phone,
   SlidersHorizontal,
   Star,
+  Users,
 } from 'lucide-react';
 import {
   DESTINATION_PROFILES,
   DESTINATION_SWITCHER_ORDER,
   DestinationPageKey,
+  getDestinationKeyForPackage,
 } from '../data/destinationPages';
 import { COMPANY_INFO, HERO_IMAGE } from '../data/travelData';
 import { StateReview, StateSlug, TravelPackage } from '../types';
@@ -21,12 +25,14 @@ import { SmartImage } from './SmartImage';
 
 interface DestinationPageViewProps {
   destinationKey: DestinationPageKey;
+  focusedPackageId?: string | null;
   packages: TravelPackage[];
   reviews: StateReview[];
-  onSwitchDestination: (key: DestinationPageKey) => void;
+  onSwitchDestination: (key: DestinationPageKey, pkgId?: string | null) => void;
   onBackHome: () => void;
-  onOpenPackage: (pkg: TravelPackage) => void;
+  onOpenPackageDestination: (pkg: TravelPackage) => void;
   onBookPackage: (pkg: TravelPackage) => void;
+  onCustomizePackage: (pkg: TravelPackage) => void;
   onCustomizeState: (state: StateSlug) => void;
   onOpenReviews: () => void;
 }
@@ -36,12 +42,14 @@ type MonthFilter = (typeof MONTH_FILTERS)[number];
 
 export function DestinationPageView({
   destinationKey,
+  focusedPackageId,
   packages,
   reviews,
   onSwitchDestination,
   onBackHome,
-  onOpenPackage,
+  onOpenPackageDestination,
   onBookPackage,
+  onCustomizePackage,
   onCustomizeState,
   onOpenReviews,
 }: DestinationPageViewProps) {
@@ -81,6 +89,18 @@ export function DestinationPageView({
     return base.filter((p) => p.bestSeason.includes('Jun') || p.bestSeason.includes('May') || p.bestSeason.includes('All Year'));
   }, [packages, profile, monthFilter]);
 
+  const featuredPkg = useMemo(() => {
+    if (focusedPackageId) {
+      const explicit = packages.find((p) => p.id === focusedPackageId);
+      if (explicit) return explicit;
+    }
+    if (profile.defaultPackageId) {
+      const def = packages.find((p) => p.id === profile.defaultPackageId);
+      if (def) return def;
+    }
+    return matchingPackages[0] ?? packages[0] ?? null;
+  }, [focusedPackageId, profile.defaultPackageId, matchingPackages, packages]);
+
   const matchingReviews = useMemo(() => {
     if (profile.stateFilter === 'All') return reviews;
     return reviews.filter((r) => r.state === profile.stateFilter);
@@ -98,10 +118,15 @@ export function DestinationPageView({
     return profile.upcomingBatches.filter((b) => b.monthTag === monthFilter);
   }, [profile.upcomingBatches, monthFilter]);
 
+  const scrollToItinerary = () => {
+    const el = document.getElementById('focused-itinerary');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
-    <div className="bg-white min-h-screen">
-      {/* Top Breadcrumb + Editorial Split Intro matching reference screenshot */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-10">
+    <div className="bg-white min-h-screen w-full">
+      {/* Top Breadcrumb + Editorial Split Intro spanning full screen width */}
+      <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 pt-6 pb-10">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <nav
             aria-label="Destination Breadcrumb"
@@ -120,6 +145,12 @@ export function DestinationPageView({
             <span>India</span>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
             <span className="text-slate-900 font-semibold">{profile.breadcrumbName}</span>
+            {featuredPkg && (
+              <>
+                <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                <span className="text-sky-700 font-semibold">{featuredPkg.title}</span>
+              </>
+            )}
           </nav>
 
           <button
@@ -135,7 +166,7 @@ export function DestinationPageView({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Editorial Column */}
           <div className="lg:col-span-6 space-y-5">
-            <h1 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight text-slate-900 leading-[1.12] text-balance">
+            <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight text-slate-900 leading-[1.12] text-balance">
               {profile.pageTitle}
             </h1>
 
@@ -173,18 +204,28 @@ export function DestinationPageView({
                 </div>
               )}
 
-              <div className="flex justify-end">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                {featuredPkg && (
+                  <button
+                    type="button"
+                    onClick={scrollToItinerary}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0284C7] rounded-full hover:bg-[#0369A1] transition-colors"
+                  >
+                    <span>Jump to {featuredPkg.durationDays}D/{featuredPkg.durationNights}N Itinerary</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setReadMore((v) => !v)}
-                  className="text-xs font-semibold text-sky-600 hover:underline"
+                  className="text-xs font-semibold text-sky-600 hover:underline ml-auto"
                 >
                   {readMore ? 'Show Less' : 'Read More!'}
                 </button>
               </div>
             </div>
 
-            {/* Interactive Calendar Button + Quick Facts matching bottom-left of screenshot */}
+            {/* Interactive Calendar Button + Quick Facts */}
             <div className="flex flex-wrap items-center gap-6 pt-2">
               <button
                 type="button"
@@ -264,7 +305,7 @@ export function DestinationPageView({
             )}
           </div>
 
-          {/* Right Staggered 2x2 Photo Grid matching screenshot */}
+          {/* Right Staggered 2x2 Photo Grid */}
           <div className="lg:col-span-6">
             <div className="grid grid-cols-2 gap-3.5">
               <div className="space-y-3.5">
@@ -307,7 +348,7 @@ export function DestinationPageView({
           </div>
         </div>
 
-        {/* Floating Circular Destination Switcher Bar matching screenshot */}
+        {/* Full-Width Circular Destination Switcher Bar */}
         <div className="mt-10 flex flex-col items-center">
           <div className="inline-flex items-center p-1 bg-slate-100 rounded-lg mb-4">
             <span className="px-4 py-1.5 text-xs font-semibold rounded-md bg-sky-600 text-white">
@@ -315,8 +356,8 @@ export function DestinationPageView({
             </span>
           </div>
 
-          <div className="w-full max-w-5xl bg-white border border-slate-200 rounded-full px-4 sm:px-6 py-3 shadow-md overflow-x-auto">
-            <div className="flex items-center justify-between gap-4 min-w-max sm:min-w-0">
+          <div className="w-full bg-white border border-slate-200 rounded-2xl sm:rounded-full px-4 sm:px-6 py-3 shadow-md overflow-x-auto">
+            <div className="flex items-center justify-between gap-4 min-w-max">
               {DESTINATION_SWITCHER_ORDER.map((key) => {
                 const item = DESTINATION_PROFILES[key];
                 const isActive = destinationKey === key;
@@ -327,9 +368,9 @@ export function DestinationPageView({
                     onClick={() => {
                       setReadMore(false);
                       setMonthFilter('All');
-                      onSwitchDestination(key);
+                      onSwitchDestination(key, item.defaultPackageId ?? null);
                     }}
-                    className="flex flex-col items-center gap-1.5 group shrink-0 px-1"
+                    className="flex flex-col items-center gap-1.5 group shrink-0 px-1.5"
                   >
                     <span
                       className={`w-12 h-12 rounded-full p-0.5 transition-transform duration-150 group-hover:scale-105 ${
@@ -362,11 +403,152 @@ export function DestinationPageView({
         </div>
       </section>
 
-      {/* Book Your Next Trip Section matching reference screenshot */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 border-t border-slate-100">
+      {/* Complete Featured Package Itinerary & Booking Section directly on Destination Page */}
+      {featuredPkg && (
+        <section
+          id="focused-itinerary"
+          className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 py-10 bg-slate-50/70 border-t border-slate-200"
+        >
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-8 shadow-xs">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-200 pb-6">
+              <div className="space-y-2 max-w-3xl">
+                <p className="text-xs font-semibold uppercase tracking-wider text-sky-600">
+                  Featured {featuredPkg.state} Package · {featuredPkg.durationDays} Days / {featuredPkg.durationNights} Nights
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-bold text-[#131736]">
+                  {featuredPkg.title}
+                </h2>
+                <p className="text-sm text-slate-600">{featuredPkg.subtitle}</p>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-slate-600">
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-sky-600" />
+                    <span>{featuredPkg.routeSummary}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-sky-600" />
+                    <span>Best Season: {featuredPkg.bestSeason}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Users className="w-3.5 h-3.5 text-sky-600" />
+                    <span>{featuredPkg.groupSize}</span>
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-3 shrink-0 bg-sky-50/60 border border-sky-100 rounded-xl p-4 sm:p-5">
+                <div className="lg:text-right">
+                  <span className="text-xs text-slate-500 block">Starting package fare</span>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-2xl sm:text-3xl font-bold text-[#131736] tabular-nums">
+                      {formatINR(featuredPkg.basePricePerPerson)}
+                    </span>
+                    <span className="text-xs text-slate-500">/ person</span>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => onCustomizePackage(featuredPkg)}
+                    className="px-4 py-2.5 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-full hover:border-sky-600 hover:text-sky-600 transition-colors whitespace-nowrap"
+                  >
+                    Customize Route
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onBookPackage(featuredPkg)}
+                    className="px-5 py-2.5 text-xs font-semibold text-white bg-[#0284C7] rounded-full hover:bg-[#0369A1] transition-colors whitespace-nowrap"
+                  >
+                    Book &amp; Pay (25% Advance)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Highlights */}
+            <div>
+              <h3 className="text-sm font-bold text-[#131736] uppercase tracking-wider mb-3">
+                Package Highlights
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                {featuredPkg.highlights.map((item) => (
+                  <div
+                    key={item}
+                    className="flex items-start gap-2.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700"
+                  >
+                    <Check className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Full Day-by-Day Itinerary */}
+            <div>
+              <h3 className="text-sm font-bold text-[#131736] uppercase tracking-wider mb-3">
+                Day-by-Day Itinerary ({featuredPkg.durationDays} Days)
+              </h3>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {featuredPkg.itinerary.map((day) => (
+                  <div
+                    key={day.day}
+                    className="border border-slate-200 rounded-xl p-5 bg-white space-y-2.5"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-100 pb-2">
+                      <h4 className="text-sm font-bold text-[#131736]">
+                        Day {day.day}: {day.title}
+                      </h4>
+                      <span className="text-xs font-medium text-sky-700">
+                        {day.location} · {day.meals}
+                      </span>
+                    </div>
+                    <div className="space-y-1.5 text-xs text-slate-600 leading-relaxed">
+                      <p>
+                        <span className="font-semibold text-slate-800">Morning:</span> {day.morning}
+                      </p>
+                      <p>
+                        <span className="font-semibold text-slate-800">Afternoon:</span> {day.afternoon}
+                      </p>
+                      <p>
+                        <span className="font-semibold text-slate-800">Evening &amp; Stay:</span>{' '}
+                        {day.evening} ({day.stay})
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Inclusions & Exclusions */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs sm:text-sm">
+              <div className="border border-slate-200 rounded-xl p-5 bg-slate-50/40">
+                <h3 className="font-bold text-[#131736] mb-2.5">Included in Package</h3>
+                <ul className="space-y-2 text-slate-600">
+                  {featuredPkg.inclusions.map((inc) => (
+                    <li key={inc} className="flex items-start gap-2">
+                      <Check className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
+                      <span>{inc}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="border border-slate-200 rounded-xl p-5 bg-slate-50/40">
+                <h3 className="font-bold text-[#131736] mb-2.5">Excluded / Optional</h3>
+                <ul className="space-y-2 text-slate-600">
+                  {featuredPkg.exclusions.map((exc) => (
+                    <li key={exc}>· {exc}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Book Your Next Trip Section */}
+      <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 py-10 border-t border-slate-100">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
-            Book Your Next Trip
+            Book Your Next Trip in {profile.breadcrumbName}
           </h2>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -390,14 +572,18 @@ export function DestinationPageView({
           </div>
         </div>
 
-        {/* Tall Image Overlay Package Cards matching screenshot */}
+        {/* Tall Image Overlay Package Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {matchingPackages.map((pkg) => {
             const mrp = Math.round(pkg.basePricePerPerson + 1500);
+            const isSelected = featuredPkg?.id === pkg.id;
             return (
               <article
                 key={pkg.id}
-                className="group relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 text-white shadow-sm flex flex-col justify-end min-h-[410px]"
+                onClick={() => onOpenPackageDestination(pkg)}
+                className={`group relative rounded-2xl overflow-hidden border bg-slate-900 text-white shadow-sm flex flex-col justify-end min-h-[410px] cursor-pointer transition-all ${
+                  isSelected ? 'border-sky-500 ring-2 ring-sky-500/40' : 'border-slate-200'
+                }`}
               >
                 <SmartImage
                   src={pkg.image}
@@ -447,14 +633,26 @@ export function DestinationPageView({
                     <div className="grid grid-cols-2 gap-2.5 pt-1">
                       <button
                         type="button"
-                        onClick={() => onOpenPackage(pkg)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const targetDest = getDestinationKeyForPackage(pkg);
+                          if (targetDest === destinationKey) {
+                            onOpenPackageDestination(pkg);
+                            window.setTimeout(scrollToItinerary, 40);
+                          } else {
+                            onOpenPackageDestination(pkg);
+                          }
+                        }}
                         className="py-2.5 px-3 text-xs font-semibold text-slate-900 bg-white rounded-lg hover:bg-slate-100 transition-colors"
                       >
-                        View Itinerary
+                        {isSelected ? 'Viewing Itinerary' : 'Open Destination'}
                       </button>
                       <button
                         type="button"
-                        onClick={() => onBookPackage(pkg)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onBookPackage(pkg);
+                        }}
                         className="py-2.5 px-3 text-xs font-semibold text-white bg-sky-600 rounded-lg hover:bg-sky-700 transition-colors"
                       >
                         Book Now
@@ -467,7 +665,7 @@ export function DestinationPageView({
           })}
         </div>
 
-        {/* Seasonal & Custom Trip Banner matching bottom banner of screenshot */}
+        {/* Seasonal & Custom Trip Banner */}
         <div className="mt-10 relative rounded-2xl overflow-hidden bg-slate-950 text-white">
           <SmartImage
             src={HERO_IMAGE}
@@ -476,7 +674,7 @@ export function DestinationPageView({
             className="absolute inset-0 w-full h-full object-cover opacity-45"
           />
           <div className="relative z-10 p-6 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-xl">
+            <div className="space-y-2 max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-wider text-sky-300">
                 Custom Departures · Noida Sector 76
               </p>
@@ -508,7 +706,7 @@ export function DestinationPageView({
       </section>
 
       {/* State-Specific Traveller Reviews Embedded on Destination Page */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 border-t border-slate-100">
+      <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 py-12 border-t border-slate-100">
         <div className="flex flex-wrap items-baseline justify-between gap-3 mb-6">
           <div>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900">

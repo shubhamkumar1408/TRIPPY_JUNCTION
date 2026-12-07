@@ -209,7 +209,7 @@ export function CustomItineraryPlanner({
 
   return (
     <section id="planner" className="py-16 sm:py-20 bg-slate-50 border-y border-slate-200">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div className="max-w-2xl">
             <p className="text-sm font-medium text-sky-700 mb-1.5">

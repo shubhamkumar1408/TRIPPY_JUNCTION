@@ -22,7 +22,11 @@ import { PackageModal } from './components/PackageModal';
 import { SmartImage } from './components/SmartImage';
 import { StateReviewsSection } from './components/StateReviewsSection';
 import { TripManagerSection } from './components/TripManagerSection';
-import { DestinationPageKey } from './data/destinationPages';
+import {
+  DESTINATION_PROFILES,
+  DestinationPageKey,
+  getDestinationKeyForPackage,
+} from './data/destinationPages';
 import {
   COMPANY_INFO,
   generateDefaultCustomDays,
@@ -122,6 +126,7 @@ export default function App() {
   const [activeStateTab, setActiveStateTab] = useState<'All States' | StateSlug>('All States');
   const [activeDestinationPage, setActiveDestinationPage] =
     useState<DestinationPageKey | null>(null);
+  const [focusedPackageId, setFocusedPackageId] = useState<string | null>(null);
 
   const [selectedPkg, setSelectedPkg] = useState<TravelPackage | null>(null);
   const [checkoutTarget, setCheckoutTarget] = useState<CheckoutTarget | null>(null);
@@ -231,13 +236,20 @@ export default function App() {
     }, 30);
   };
 
-  const openDestinationPage = (key: DestinationPageKey) => {
+  const openDestinationPage = (key: DestinationPageKey, pkgId?: string | null) => {
     setActiveDestinationPage(key);
+    setFocusedPackageId(pkgId ?? DESTINATION_PROFILES[key].defaultPackageId ?? null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openPackageDestinationPage = (pkg: TravelPackage) => {
+    const destKey = getDestinationKeyForPackage(pkg);
+    openDestinationPage(destKey, pkg.id);
   };
 
   const goHome = () => {
     setActiveDestinationPage(null);
+    setFocusedPackageId(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -398,32 +410,35 @@ export default function App() {
         packages={PACKAGES}
         reviews={reviews}
         bookingsCount={bookings.length}
-        onOpenDestinationPage={openDestinationPage}
+        onOpenDestinationPage={(key) => openDestinationPage(key)}
         onGoHome={goHome}
-        onOpenPackage={(pkg) => setSelectedPkg(pkg)}
+        onOpenPackage={openPackageDestinationPage}
         onOpenPlannerWithPreset={handleOpenPlannerWithPreset}
         onScrollToSection={scrollToSection}
       />
 
       {activeDestinationPage ? (
-        <main id="top" className="flex-1">
+        <main id="top" className="flex-1 w-full">
           <DestinationPageView
+            key={`${activeDestinationPage}-${focusedPackageId ?? 'default'}`}
             destinationKey={activeDestinationPage}
+            focusedPackageId={focusedPackageId}
             packages={PACKAGES}
             reviews={reviews}
             onSwitchDestination={openDestinationPage}
             onBackHome={goHome}
-            onOpenPackage={(pkg) => setSelectedPkg(pkg)}
+            onOpenPackageDestination={openPackageDestinationPage}
             onBookPackage={(pkg) => setCheckoutTarget({ type: 'package', pkg })}
+            onCustomizePackage={handleCustomizeFromPackage}
             onCustomizeState={(state) => handleOpenPlannerWithPreset(state)}
             onOpenReviews={() => scrollToSection('reviews')}
           />
         </main>
       ) : (
-      <main id="top" className="flex-1">
+      <main id="top" className="flex-1 w-full">
         {/* Hero Section color-graded to Trippy Junction mountain & traveler logo */}
         <section className="relative overflow-hidden bg-gradient-to-br from-white via-sky-50/75 to-amber-50/45 border-b border-slate-200/70">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 lg:py-16">
+          <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 py-10 sm:py-14 lg:py-16">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
               {/* Left Column: Breadcrumb, Split-color Headline, Subtext, Dual Pill CTAs, 4 Metric Cards */}
               <div className="lg:col-span-6 space-y-6">
@@ -643,7 +658,7 @@ export default function App() {
 
         {/* 3 Domestic State Overviews */}
         <section id="destinations" className="py-16 sm:py-20 bg-slate-50/70">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
             <div className="max-w-2xl mb-10">
               <p className="text-sm font-medium text-sky-600 mb-1.5">
                 Domestic Destinations
@@ -660,7 +675,8 @@ export default function App() {
                 return (
                   <article
                     key={st}
-                    className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5"
+                    onClick={() => openDestinationPage(stateToDestKey(st))}
+                    className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5 hover:border-sky-300 cursor-pointer"
                   >
                     <div>
                       <div className="aspect-4/3 bg-slate-100 overflow-hidden">
@@ -697,7 +713,10 @@ export default function App() {
                     <div className="px-6 pb-6 flex items-center justify-between gap-3">
                       <button
                         type="button"
-                        onClick={() => openDestinationPage(stateToDestKey(st))}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openDestinationPage(stateToDestKey(st));
+                        }}
                         className="text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1"
                       >
                         <span>Explore {st}</span>
@@ -705,7 +724,8 @@ export default function App() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.stopPropagation();
                           setCustomDraft((prev) => ({
                             ...prev,
                             state: st,
@@ -729,7 +749,7 @@ export default function App() {
 
         {/* Curated Packages Grid */}
         <section id="packages" className="py-16 sm:py-20 bg-white border-t border-slate-200">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
               <div>
                 <p className="text-sm font-medium text-sky-600 mb-1.5">
@@ -764,7 +784,8 @@ export default function App() {
                 return (
                   <article
                     key={pkg.id}
-                    className="border border-slate-200 rounded-xl overflow-hidden bg-white flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5"
+                    onClick={() => openPackageDestinationPage(pkg)}
+                    className="group border border-slate-200 rounded-xl overflow-hidden bg-white flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md cursor-pointer"
                   >
                     <div>
                       <div className="aspect-4/3 bg-slate-100 overflow-hidden">
@@ -772,7 +793,7 @@ export default function App() {
                           src={pkg.image}
                           alt={pkg.title}
                           fallbackLabel={pkg.title}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       </div>
 
@@ -780,7 +801,7 @@ export default function App() {
                         <p className="text-xs text-slate-500">
                           {pkg.state} · {pkg.durationDays}D / {pkg.durationNights}N · {stRating.avg} ★
                         </p>
-                        <h3 className="text-lg font-semibold text-slate-900 leading-snug">
+                        <h3 className="text-lg font-semibold text-slate-900 group-hover:text-sky-700 transition-colors leading-snug">
                           {pkg.title}
                         </h3>
                         <p className="text-sm text-slate-600 line-clamp-2">{pkg.subtitle}</p>
@@ -802,14 +823,20 @@ export default function App() {
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           type="button"
-                          onClick={() => setSelectedPkg(pkg)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openPackageDestinationPage(pkg);
+                          }}
                           className="px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors whitespace-nowrap"
                         >
-                          Itinerary
+                          Explore Page
                         </button>
                         <button
                           type="button"
-                          onClick={() => setCheckoutTarget({ type: 'package', pkg })}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setCheckoutTarget({ type: 'package', pkg });
+                          }}
                           className="px-3.5 py-2 text-xs font-semibold text-white bg-sky-600 rounded-lg hover:bg-sky-700 transition-colors whitespace-nowrap"
                         >
                           Book
@@ -850,7 +877,7 @@ export default function App() {
 
         {/* Local Support Base: Noida Sector 76 near Hanuman Mandir */}
         <section id="support" className="py-16 sm:py-20 bg-white border-t border-slate-200">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
               <div className="lg:col-span-6 rounded-xl overflow-hidden bg-slate-100 min-h-[280px]">
                 <SmartImage
@@ -961,7 +988,7 @@ export default function App() {
       {/* Quiet Editorial Footer Graded to Logo Midnight Navy */}
       <footer className="bg-[#111530] text-slate-300">
         <div className="h-[3px] w-full bg-gradient-to-r from-[#E53935] via-[#F59E0B] via-[#0EA5E9] to-[#16A34A]" />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
+        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 py-12 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
           <div className="md:col-span-2 space-y-3">
             <BrandLogo variant="full" />
             <p className="text-xs text-slate-300 max-w-sm leading-relaxed pt-1">
@@ -1017,7 +1044,7 @@ export default function App() {
         </div>
 
         <div className="border-t border-slate-800">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
             <span>© 2026 Trippy Junction. All rights reserved.</span>
             <span>Noida Sector 76 · Near Hanuman Mandir</span>
           </div>

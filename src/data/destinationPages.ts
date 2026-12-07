@@ -1,16 +1,20 @@
 import { HERO_IMAGE, STATE_OVERVIEWS } from './travelData';
-import { StateSlug } from '../types';
+import { StateSlug, TravelPackage } from '../types';
 
 export type DestinationPageKey =
   | 'all'
   | 'himachal'
-  | 'uttarakhand'
-  | 'rajasthan'
+  | 'manali'
   | 'spiti'
+  | 'bir'
+  | 'uttarakhand'
   | 'rishikesh'
-  | 'jaisalmer'
   | 'corbett'
-  | 'bir';
+  | 'auli'
+  | 'rajasthan'
+  | 'jaipur'
+  | 'jaisalmer'
+  | 'ranthambore';
 
 export interface BatchDeparture {
   dateRange: string;
@@ -31,12 +35,40 @@ export interface DestinationPageProfile {
   expandedDetails: string[];
   stateFilter: StateSlug | 'All';
   packageTagKeyword?: string;
+  defaultPackageId?: string;
   avatarImage: string;
   galleryImages: [string, string, string, string];
   bestMonths: string;
   pickupBase: string;
   altitudeOrClimate: string;
   upcomingBatches: BatchDeparture[];
+}
+
+export function getDestinationKeyForPackage(pkg: TravelPackage): DestinationPageKey {
+  switch (pkg.id) {
+    case 'pkg-uk-rishikesh-mussoorie':
+      return 'rishikesh';
+    case 'pkg-uk-nainital-corbett':
+      return 'corbett';
+    case 'pkg-uk-auli-chopta':
+      return 'auli';
+    case 'pkg-rj-jaipur-udaipur':
+      return 'jaipur';
+    case 'pkg-rj-jodhpur-jaisalmer':
+      return 'jaisalmer';
+    case 'pkg-rj-ranthambore-jaipur':
+      return 'ranthambore';
+    case 'pkg-hp-shimla-manali':
+      return 'manali';
+    case 'pkg-hp-dharamshala-bir':
+      return 'bir';
+    case 'pkg-hp-spiti-circuit':
+      return 'spiti';
+    default:
+      if (pkg.state === 'Uttarakhand') return 'uttarakhand';
+      if (pkg.state === 'Rajasthan') return 'rajasthan';
+      return 'himachal';
+  }
 }
 
 export const DESTINATION_PROFILES: Record<DestinationPageKey, DestinationPageProfile> = {
@@ -107,6 +139,40 @@ export const DESTINATION_PROFILES: Record<DestinationPageKey, DestinationPagePro
       { dateRange: '14 Mar – 18 Mar', route: 'Bir Paragliding & McLeodganj', seatsLeft: 9, pricePerPerson: 15900, monthTag: 'Mar' },
     ],
   },
+  manali: {
+    key: 'manali',
+    shortLabel: 'Manali',
+    breadcrumbCategory: 'Himachal Circuits',
+    breadcrumbName: 'Shimla & Manali',
+    pageTitle: 'Shimla, Manali & Solang Valley Escapes',
+    subHeadline: 'Cedar Ridges, Atal Tunnel Snowfields & Old Manali Cafés',
+    introParagraphs: [
+      'Experience Himachal’s most iconic twin-valley circuit: heritage pine walks on Shimla’s Ridge and Kufri followed by Beas riverbank orchards, Hadimba cedar forests, and snowy Atal Tunnel drives into Lahaul Valley.',
+      'Designed for couples, families, and friend groups with direct Noida Sector 76 Innova pickup or evening AC Volvo departures.',
+    ],
+    expandedDetails: [
+      'Includes verified chalet stays away from noisy highway traffic in Old Manali and Shimla, Atal Tunnel permit handling, and Sissu waterfall excursion.',
+      'Call +91 94227 99162 or open our Custom Planner to extend nights in Kasol, Jibhi, or Tirthan Valley.',
+    ],
+    stateFilter: 'Himachal Pradesh',
+    packageTagKeyword: 'Shimla',
+    defaultPackageId: 'pkg-hp-shimla-manali',
+    avatarImage: STATE_OVERVIEWS['Himachal Pradesh'].image,
+    galleryImages: [
+      STATE_OVERVIEWS['Himachal Pradesh'].image,
+      HERO_IMAGE,
+      STATE_OVERVIEWS['Himachal Pradesh'].image,
+      HERO_IMAGE,
+    ],
+    bestMonths: 'All Year (Snow Dec – Feb · Pleasant Mar – Jun)',
+    pickupBase: 'Noida Sector 76 / Delhi Volvo / Chandigarh',
+    altitudeOrClimate: '1,950m to 3,100m · Pine Valleys & Snow Passes',
+    upcomingBatches: [
+      { dateRange: '19 Dec – 24 Dec', route: 'Shimla, Manali & Atal Tunnel', seatsLeft: 4, pricePerPerson: 16900, monthTag: 'Dec' },
+      { dateRange: '16 Jan – 21 Jan', route: 'Winter Solang & Sissu Snow', seatsLeft: 7, pricePerPerson: 16900, monthTag: 'Jan' },
+      { dateRange: '13 Mar – 18 Mar', route: 'Spring Apple Orchards & Ridge', seatsLeft: 9, pricePerPerson: 16900, monthTag: 'Mar' },
+    ],
+  },
   spiti: {
     key: 'spiti',
     shortLabel: 'Spiti',
@@ -124,6 +190,7 @@ export const DESTINATION_PROFILES: Record<DestinationPageKey, DestinationPagePro
     ],
     stateFilter: 'Himachal Pradesh',
     packageTagKeyword: 'Spiti',
+    defaultPackageId: 'pkg-hp-spiti-circuit',
     avatarImage: HERO_IMAGE,
     galleryImages: [
       HERO_IMAGE,
@@ -138,6 +205,39 @@ export const DESTINATION_PROFILES: Record<DestinationPageKey, DestinationPagePro
       { dateRange: '18 Jan – 25 Jan', route: 'White Spiti Winter 4x4 Loop', seatsLeft: 4, pricePerPerson: 26800, monthTag: 'Jan' },
       { dateRange: '14 Feb – 21 Feb', route: 'Frozen Spiti & Kalpa Trail', seatsLeft: 6, pricePerPerson: 26800, monthTag: 'Feb' },
       { dateRange: '22 May – 29 May', route: 'Complete Shimla–Spiti–Manali', seatsLeft: 7, pricePerPerson: 26800, monthTag: 'Apr - Jun' },
+    ],
+  },
+  bir: {
+    key: 'bir',
+    shortLabel: 'Bir Billing',
+    breadcrumbCategory: 'Himachal Circuits',
+    breadcrumbName: 'Bir Billing & Dharamshala',
+    pageTitle: 'Bir Billing Paragliding & Dharamshala Retreats',
+    subHeadline: 'Dhauladhar Monasteries, Tea Gardens & Tandem Flights',
+    introParagraphs: [
+      'Soar above Kangra Valley from Asia’s top paragliding launch pad at Billing, explore Tibetan monasteries in McLeodganj, and unwind in Dharamkot and Bir’s cozy cafés.',
+      'Perfect for solo travellers, young groups, and couples seeking scenic mountain calm without heavy crowds.',
+    ],
+    expandedDetails: [
+      'Certified tandem pilots with GoPro footage available as an instant add-on in our Custom Itinerary Planner.',
+    ],
+    stateFilter: 'Himachal Pradesh',
+    packageTagKeyword: 'Bir',
+    defaultPackageId: 'pkg-hp-dharamshala-bir',
+    avatarImage: STATE_OVERVIEWS['Himachal Pradesh'].image,
+    galleryImages: [
+      STATE_OVERVIEWS['Himachal Pradesh'].image,
+      HERO_IMAGE,
+      STATE_OVERVIEWS['Himachal Pradesh'].image,
+      HERO_IMAGE,
+    ],
+    bestMonths: 'Mar – Jun · Oct – Dec',
+    pickupBase: 'Noida Sector 76 / Delhi Volvo / Pathankot',
+    altitudeOrClimate: '1,450m to 2,400m · Kangra Valley Breezes',
+    upcomingBatches: [
+      { dateRange: '26 Dec – 30 Dec', route: 'McLeodganj & Bir Billing', seatsLeft: 4, pricePerPerson: 15900, monthTag: 'Dec' },
+      { dateRange: '15 Feb – 19 Feb', route: 'Dharamkot & Paragliding', seatsLeft: 8, pricePerPerson: 15900, monthTag: 'Feb' },
+      { dateRange: '21 Mar – 25 Mar', route: 'Spring Kangra & Bir Retreat', seatsLeft: 10, pricePerPerson: 15900, monthTag: 'Mar' },
     ],
   },
   uttarakhand: {
@@ -173,6 +273,105 @@ export const DESTINATION_PROFILES: Record<DestinationPageKey, DestinationPagePro
       { dateRange: '21 Feb – 26 Feb', route: 'Auli Meadows & Joshimath', seatsLeft: 8, pricePerPerson: 19200, monthTag: 'Feb' },
     ],
   },
+  rishikesh: {
+    key: 'rishikesh',
+    shortLabel: 'Rishikesh',
+    breadcrumbCategory: 'Uttarakhand Circuits',
+    breadcrumbName: 'Rishikesh & Mussoorie',
+    pageTitle: 'Rishikesh, Landour & Mussoorie Escapes',
+    subHeadline: 'Ganga Rapids, Evening Aarti & Cedar Ridge Cafés',
+    introParagraphs: [
+      'Combine high-energy 16 km Shivpuri white-water rafting and cliff jumping in Rishikesh with slow colonial pine trails through Landour and Mussoorie.',
+      'Designed specifically for stress-free departures from Noida Sector 76, this classic twin-hill circuit balances adventure, spirituality, and mountain relaxation.',
+    ],
+    expandedDetails: [
+      'Includes Tapovan riverside stays, Parmarth Niketan evening Ganga Aarti, and guided walks past Char Dukaan and Lal Tibba.',
+    ],
+    stateFilter: 'Uttarakhand',
+    packageTagKeyword: 'Rishikesh',
+    defaultPackageId: 'pkg-uk-rishikesh-mussoorie',
+    avatarImage: STATE_OVERVIEWS.Uttarakhand.image,
+    galleryImages: [
+      STATE_OVERVIEWS.Uttarakhand.image,
+      HERO_IMAGE,
+      STATE_OVERVIEWS.Uttarakhand.image,
+      HERO_IMAGE,
+    ],
+    bestMonths: 'Feb – Jun · Sep – Dec',
+    pickupBase: 'Noida Sector 76 (5 hrs via Meerut–Haridwar Expressway)',
+    altitudeOrClimate: '372m to 2,275m · Riverside & Ridge Climate',
+    upcomingBatches: [
+      { dateRange: '20 Dec – 24 Dec', route: 'Rishikesh Rafting & Mussoorie', seatsLeft: 6, pricePerPerson: 14800, monthTag: 'Dec' },
+      { dateRange: '17 Jan – 21 Jan', route: 'Tapovan & Landour Retreat', seatsLeft: 8, pricePerPerson: 14800, monthTag: 'Jan' },
+      { dateRange: '14 Mar – 18 Mar', route: 'Spring Ganga & Ridge Escape', seatsLeft: 10, pricePerPerson: 14800, monthTag: 'Mar' },
+    ],
+  },
+  corbett: {
+    key: 'corbett',
+    shortLabel: 'Corbett',
+    breadcrumbCategory: 'Uttarakhand Wildlife & Lakes',
+    breadcrumbName: 'Jim Corbett & Nainital',
+    pageTitle: 'Jim Corbett Safaris & Kumaon Lakes',
+    subHeadline: 'Open-Gypsy Tiger Tracking & Nainital Valley Boating',
+    introParagraphs: [
+      'Spot Bengal tigers, wild elephants, and Himalayan birdlife inside Bijrani and Jhirna forest zones before ascending to the emerald lakes of Nainital, Bhimtal, and Sattal.',
+      'One of our highest-rated family itineraries from Noida Sector 76 with verified forest permits already arranged.',
+    ],
+    expandedDetails: [
+      'Includes early-morning 4x4 open gypsy safari, Sal canopy lodge stay, Naini Lake boating, and Kainchi Dham morning visit.',
+    ],
+    stateFilter: 'Uttarakhand',
+    packageTagKeyword: 'Corbett',
+    defaultPackageId: 'pkg-uk-nainital-corbett',
+    avatarImage: HERO_IMAGE,
+    galleryImages: [
+      HERO_IMAGE,
+      STATE_OVERVIEWS.Uttarakhand.image,
+      HERO_IMAGE,
+      STATE_OVERVIEWS.Uttarakhand.image,
+    ],
+    bestMonths: 'Nov – Jun',
+    pickupBase: 'Noida Sector 76 (5.5 hrs via Moradabad–Ramnagar)',
+    altitudeOrClimate: 'Sal Forests & 2,084m Kumaon Hills',
+    upcomingBatches: [
+      { dateRange: '19 Dec – 23 Dec', route: 'Corbett Safari & Nainital', seatsLeft: 5, pricePerPerson: 16400, monthTag: 'Dec' },
+      { dateRange: '24 Jan – 28 Jan', route: 'Kumaon Lakes Long Weekend', seatsLeft: 6, pricePerPerson: 16400, monthTag: 'Jan' },
+      { dateRange: '14 Mar – 18 Mar', route: 'Spring Bijrani & Sattal', seatsLeft: 8, pricePerPerson: 16400, monthTag: 'Mar' },
+    ],
+  },
+  auli: {
+    key: 'auli',
+    shortLabel: 'Auli & Chopta',
+    breadcrumbCategory: 'Uttarakhand Alpine Trails',
+    breadcrumbName: 'Auli & Chopta',
+    pageTitle: 'Auli Snow Slopes & Chopta Tungnath Trail',
+    subHeadline: 'Devprayag Sangam, Auli Gondola & Chandrashila Summit',
+    introParagraphs: [
+      'Witness the sacred Bhagirathi–Alaknanda confluence at Devprayag on your way to Auli’s ski meadows facing Nanda Devi, followed by Chopta’s rhododendron forests and the Tungnath summit.',
+      'Ideal for winter snow seekers and spring trekkers travelling directly from Noida Sector 76.',
+    ],
+    expandedDetails: [
+      'Includes mountain-certified SUV drivers, heated Joshimath lodges, alpine Chopta cottages, and a local Tungnath trek guide.',
+    ],
+    stateFilter: 'Uttarakhand',
+    packageTagKeyword: 'Auli',
+    defaultPackageId: 'pkg-uk-auli-chopta',
+    avatarImage: HERO_IMAGE,
+    galleryImages: [
+      HERO_IMAGE,
+      STATE_OVERVIEWS.Uttarakhand.image,
+      HERO_IMAGE,
+      STATE_OVERVIEWS.Uttarakhand.image,
+    ],
+    bestMonths: 'Dec – Jun · Sep – Nov',
+    pickupBase: 'Noida Sector 76 / Haridwar / Rishikesh',
+    altitudeOrClimate: '2,600m to 3,680m · Alpine Bugyals & Snow Peaks',
+    upcomingBatches: [
+      { dateRange: '26 Dec – 31 Dec', route: 'Auli Snow & Chopta NYE', seatsLeft: 3, pricePerPerson: 19200, monthTag: 'Dec' },
+      { dateRange: '18 Jan – 23 Jan', route: 'Winter Ski Meadows & Tungnath', seatsLeft: 6, pricePerPerson: 19200, monthTag: 'Jan' },
+      { dateRange: '21 Feb – 26 Feb', route: 'Gorson Bugyal & Chandrashila', seatsLeft: 8, pricePerPerson: 19200, monthTag: 'Feb' },
+    ],
+  },
   rajasthan: {
     key: 'rajasthan',
     shortLabel: 'Rajasthan',
@@ -206,36 +405,37 @@ export const DESTINATION_PROFILES: Record<DestinationPageKey, DestinationPagePro
       { dateRange: '08 Feb – 13 Feb', route: 'Jaipur–Udaipur Valentine Trail', seatsLeft: 7, pricePerPerson: 21500, monthTag: 'Feb' },
     ],
   },
-  rishikesh: {
-    key: 'rishikesh',
-    shortLabel: 'Rishikesh',
-    breadcrumbCategory: 'Uttarakhand Circuits',
-    breadcrumbName: 'Rishikesh & Mussoorie',
-    pageTitle: 'Rishikesh, Landour & Mussoorie Escapes',
-    subHeadline: 'Ganga Rapids, Evening Aarti & Cedar Ridge Cafés',
+  jaipur: {
+    key: 'jaipur',
+    shortLabel: 'Jaipur & Udaipur',
+    breadcrumbCategory: 'Rajasthan Circuits',
+    breadcrumbName: 'Jaipur & Udaipur',
+    pageTitle: 'Jaipur, Pushkar & Udaipur Royal Heritage Trail',
+    subHeadline: 'Pink City Courtyards, Pushkar Ghats & Lake Pichola Palaces',
     introParagraphs: [
-      'Combine high-energy 16 km Shivpuri white-water rafting and cliff jumping in Rishikesh with slow colonial pine trails through Landour and Mussoorie.',
-      'Designed specifically for stress-free departures from Noida Sector 76, this classic twin-hill circuit balances adventure, spirituality, and mountain relaxation.',
+      'Journey along Rajasthan’s classic royal arc—from Jaipur’s sunrise ramparts at Amber Fort and Pink City bazaars to sacred Pushkar Sarovar and Udaipur’s shimmering marble lake palaces.',
+      'Crafted with handpicked 4-star heritage havelis and private Innova travel via the Delhi–Mumbai Expressway from Noida.',
     ],
     expandedDetails: [
-      'Includes Tapovan riverside stays, Parmarth Niketan evening Ganga Aarti, and guided walks past Char Dukaan and Lal Tibba.',
+      'Includes licensed local heritage guides in Jaipur & Udaipur, sunset boat cruise on Lake Pichola, and Bagore Ki Haveli folk performance.',
     ],
-    stateFilter: 'Uttarakhand',
-    packageTagKeyword: 'Rishikesh',
-    avatarImage: STATE_OVERVIEWS.Uttarakhand.image,
+    stateFilter: 'Rajasthan',
+    packageTagKeyword: 'Udaipur',
+    defaultPackageId: 'pkg-rj-jaipur-udaipur',
+    avatarImage: STATE_OVERVIEWS.Rajasthan.image,
     galleryImages: [
-      STATE_OVERVIEWS.Uttarakhand.image,
+      STATE_OVERVIEWS.Rajasthan.image,
+      STATE_OVERVIEWS.Rajasthan.image,
       HERO_IMAGE,
-      STATE_OVERVIEWS.Uttarakhand.image,
-      HERO_IMAGE,
+      STATE_OVERVIEWS.Rajasthan.image,
     ],
-    bestMonths: 'Feb – Jun · Sep – Dec',
-    pickupBase: 'Noida Sector 76 (5 hrs via Meerut–Haridwar Expressway)',
-    altitudeOrClimate: '372m to 2,275m · Riverside & Ridge Climate',
+    bestMonths: 'Oct – Mar',
+    pickupBase: 'Noida Sector 76 / Jaipur / Udaipur',
+    altitudeOrClimate: 'Aravalli Hills & Lake Basins · Pleasant Winter Sun',
     upcomingBatches: [
-      { dateRange: '20 Dec – 24 Dec', route: 'Rishikesh Rafting & Mussoorie', seatsLeft: 6, pricePerPerson: 14800, monthTag: 'Dec' },
-      { dateRange: '17 Jan – 21 Jan', route: 'Tapovan & Landour Retreat', seatsLeft: 8, pricePerPerson: 14800, monthTag: 'Jan' },
-      { dateRange: '14 Mar – 18 Mar', route: 'Spring Ganga & Ridge Escape', seatsLeft: 10, pricePerPerson: 14800, monthTag: 'Mar' },
+      { dateRange: '20 Dec – 25 Dec', route: 'Jaipur, Pushkar & Udaipur Royal', seatsLeft: 4, pricePerPerson: 21500, monthTag: 'Dec' },
+      { dateRange: '10 Jan – 15 Jan', route: 'Royal Haveli & Lakes Trail', seatsLeft: 6, pricePerPerson: 21500, monthTag: 'Jan' },
+      { dateRange: '08 Feb – 13 Feb', route: 'Udaipur Lakefront Escape', seatsLeft: 7, pricePerPerson: 21500, monthTag: 'Feb' },
     ],
   },
   jaisalmer: {
@@ -254,6 +454,7 @@ export const DESTINATION_PROFILES: Record<DestinationPageKey, DestinationPagePro
     ],
     stateFilter: 'Rajasthan',
     packageTagKeyword: 'Jaisalmer',
+    defaultPackageId: 'pkg-rj-jodhpur-jaisalmer',
     avatarImage: STATE_OVERVIEWS.Rajasthan.image,
     galleryImages: [
       STATE_OVERVIEWS.Rajasthan.image,
@@ -270,68 +471,37 @@ export const DESTINATION_PROFILES: Record<DestinationPageKey, DestinationPagePro
       { dateRange: '20 Feb – 24 Feb', route: 'Jodhpur–Jaisalmer Heritage', seatsLeft: 9, pricePerPerson: 18900, monthTag: 'Feb' },
     ],
   },
-  corbett: {
-    key: 'corbett',
-    shortLabel: 'Corbett',
-    breadcrumbCategory: 'Uttarakhand Wildlife & Lakes',
-    breadcrumbName: 'Jim Corbett & Nainital',
-    pageTitle: 'Jim Corbett Safaris & Kumaon Lakes',
-    subHeadline: 'Open-Gypsy Tiger Tracking & Nainital Valley Boating',
+  ranthambore: {
+    key: 'ranthambore',
+    shortLabel: 'Ranthambore',
+    breadcrumbCategory: 'Rajasthan Wildlife',
+    breadcrumbName: 'Ranthambore & Jaipur',
+    pageTitle: 'Ranthambore Tiger Reserve & Jaipur Breaks',
+    subHeadline: 'Expressway Wildlife Safaris & Pink City Heritage Stopover',
     introParagraphs: [
-      'Spot Bengal tigers, wild elephants, and Himalayan birdlife inside Bijrani and Jhirna forest zones before ascending to the emerald lakes of Nainital, Bhimtal, and Sattal.',
-      'One of our highest-rated family itineraries from Noida Sector 76 with verified forest permits already arranged.',
+      'Reach Ranthambore in under 5 hours from Noida Sector 76 via the Delhi–Mumbai Expressway for twin jungle safaris around Padam Talao and UNESCO Ranthambore Fort, paired with a night in Jaipur.',
+      'Built for effortless 4-day family and photography breaks with safari permits arranged in advance.',
     ],
     expandedDetails: [
-      'Includes early-morning 4x4 open gypsy safari, Sal canopy lodge stay, Naini Lake boating, and Kainchi Dham morning visit.',
+      'Includes 2 confirmed jungle drives, full-board jungle resort stay, and private AC return cab with Jaipur Amber Fort morning tour.',
     ],
-    stateFilter: 'Uttarakhand',
-    packageTagKeyword: 'Corbett',
-    avatarImage: HERO_IMAGE,
+    stateFilter: 'Rajasthan',
+    packageTagKeyword: 'Ranthambore',
+    defaultPackageId: 'pkg-rj-ranthambore-jaipur',
+    avatarImage: STATE_OVERVIEWS.Rajasthan.image,
     galleryImages: [
+      STATE_OVERVIEWS.Rajasthan.image,
       HERO_IMAGE,
-      STATE_OVERVIEWS.Uttarakhand.image,
+      STATE_OVERVIEWS.Rajasthan.image,
       HERO_IMAGE,
-      STATE_OVERVIEWS.Uttarakhand.image,
     ],
-    bestMonths: 'Nov – Jun',
-    pickupBase: 'Noida Sector 76 (5.5 hrs via Moradabad–Ramnagar)',
-    altitudeOrClimate: 'Sal Forests & 2,084m Kumaon Hills',
+    bestMonths: 'Oct – Jun',
+    pickupBase: 'Noida Sector 76 (4.5 hrs via Delhi–Mumbai Expressway)',
+    altitudeOrClimate: 'Dry Deciduous Tiger Reserve & Aravalli Forts',
     upcomingBatches: [
-      { dateRange: '19 Dec – 23 Dec', route: 'Corbett Safari & Nainital', seatsLeft: 5, pricePerPerson: 16400, monthTag: 'Dec' },
-      { dateRange: '24 Jan – 28 Jan', route: 'Kumaon Lakes Long Weekend', seatsLeft: 6, pricePerPerson: 16400, monthTag: 'Jan' },
-      { dateRange: '14 Mar – 18 Mar', route: 'Spring Bijrani & Sattal', seatsLeft: 8, pricePerPerson: 16400, monthTag: 'Mar' },
-    ],
-  },
-  bir: {
-    key: 'bir',
-    shortLabel: 'Bir Billing',
-    breadcrumbCategory: 'Himachal Circuits',
-    breadcrumbName: 'Bir Billing & Dharamshala',
-    pageTitle: 'Bir Billing Paragliding & Dharamshala Retreats',
-    subHeadline: 'Dhauladhar Monasteries, Tea Gardens & Tandem Flights',
-    introParagraphs: [
-      'Soar above Kangra Valley from Asia’s top paragliding launch pad at Billing, explore Tibetan monasteries in McLeodganj, and unwind in Dharamkot and Bir’s cozy cafés.',
-      'Perfect for solo travellers, young groups, and couples seeking scenic mountain calm without heavy crowds.',
-    ],
-    expandedDetails: [
-      'Certified tandem pilots with GoPro footage available as an instant add-on in our Custom Itinerary Planner.',
-    ],
-    stateFilter: 'Himachal Pradesh',
-    packageTagKeyword: 'Bir',
-    avatarImage: STATE_OVERVIEWS['Himachal Pradesh'].image,
-    galleryImages: [
-      STATE_OVERVIEWS['Himachal Pradesh'].image,
-      HERO_IMAGE,
-      STATE_OVERVIEWS['Himachal Pradesh'].image,
-      HERO_IMAGE,
-    ],
-    bestMonths: 'Mar – Jun · Oct – Dec',
-    pickupBase: 'Noida Sector 76 / Delhi Volvo / Pathankot',
-    altitudeOrClimate: '1,450m to 2,400m · Kangra Valley Breezes',
-    upcomingBatches: [
-      { dateRange: '26 Dec – 30 Dec', route: 'McLeodganj & Bir Billing', seatsLeft: 4, pricePerPerson: 15900, monthTag: 'Dec' },
-      { dateRange: '15 Feb – 19 Feb', route: 'Dharamkot & Paragliding', seatsLeft: 8, pricePerPerson: 15900, monthTag: 'Feb' },
-      { dateRange: '21 Mar – 25 Mar', route: 'Spring Kangra & Bir Retreat', seatsLeft: 10, pricePerPerson: 15900, monthTag: 'Mar' },
+      { dateRange: '19 Dec – 22 Dec', route: 'Ranthambore Safari & Jaipur', seatsLeft: 4, pricePerPerson: 15600, monthTag: 'Dec' },
+      { dateRange: '15 Jan – 18 Jan', route: 'Core Zone Safari Weekend', seatsLeft: 6, pricePerPerson: 15600, monthTag: 'Jan' },
+      { dateRange: '27 Feb – 02 Mar', route: 'Tiger Reserve & Amber Break', seatsLeft: 7, pricePerPerson: 15600, monthTag: 'Feb' },
     ],
   },
 };
@@ -339,11 +509,15 @@ export const DESTINATION_PROFILES: Record<DestinationPageKey, DestinationPagePro
 export const DESTINATION_SWITCHER_ORDER: DestinationPageKey[] = [
   'all',
   'himachal',
+  'manali',
   'spiti',
-  'uttarakhand',
-  'rajasthan',
-  'rishikesh',
-  'jaisalmer',
-  'corbett',
   'bir',
+  'uttarakhand',
+  'rishikesh',
+  'corbett',
+  'auli',
+  'rajasthan',
+  'jaipur',
+  'jaisalmer',
+  'ranthambore',
 ];
