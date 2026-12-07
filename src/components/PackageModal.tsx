@@ -35,7 +35,7 @@ export function PackageModal({
       <div className="relative w-full max-w-4xl bg-white rounded-xl border border-slate-200 shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-slate-200 shrink-0">
           <div className="min-w-0">
-            <p className="text-xs font-medium text-blue-600">
+            <p className="text-xs font-medium text-sky-600">
               {pkg.state} · {pkg.durationDays} Days / {pkg.durationNights} Nights · {avgRating} ★ ({stateReviews.length} state reviews)
             </p>
             <h2 id="pkg-modal-title" className="text-xl sm:text-2xl font-semibold text-slate-900 truncate">
@@ -67,7 +67,7 @@ export function PackageModal({
                 <div>
                   <span className="text-xs text-slate-500">Route</span>
                   <p className="text-sm font-medium text-slate-900 mt-0.5 flex items-start gap-1.5">
-                    <MapPin className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                    <MapPin className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
                     <span>{pkg.routeSummary}</span>
                   </p>
                 </div>
@@ -103,7 +103,7 @@ export function PackageModal({
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-slate-700">
               {pkg.highlights.map((item) => (
                 <li key={item} className="flex items-start gap-2">
-                  <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                  <Check className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -148,7 +148,7 @@ export function PackageModal({
               <ul className="space-y-2 text-slate-600">
                 {pkg.inclusions.map((inc) => (
                   <li key={inc} className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                    <Check className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
                     <span>{inc}</span>
                   </li>
                 ))}
@@ -176,7 +176,7 @@ export function PackageModal({
           <button
             type="button"
             onClick={() => onBookPackage(pkg)}
-            className="px-5 py-2.5 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
+            className="px-5 py-2.5 text-sm font-medium text-white bg-sky-700 rounded-lg hover:bg-sky-800 transition-colors whitespace-nowrap shrink-0"
           >
             Book &amp; Pay ({formatINR(pkg.basePricePerPerson)}/person)
           </button>

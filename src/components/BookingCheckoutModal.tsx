@@ -195,7 +195,7 @@ export function BookingCheckoutModal({
       <div className="relative w-full max-w-3xl bg-white rounded-xl border border-slate-200 shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
         <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-slate-200 shrink-0">
           <div>
-            <p className="text-xs font-medium text-blue-700">
+            <p className="text-xs font-medium text-sky-700">
               {step === 'details'
                 ? 'Step 1 of 2 · Traveller Details'
                 : step === 'payment'
@@ -230,7 +230,7 @@ export function BookingCheckoutModal({
                     placeholder="e.g. Rohan Sharma"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700"
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-700"
                   />
                 </div>
 
@@ -245,7 +245,7 @@ export function BookingCheckoutModal({
                       placeholder="10-digit mobile"
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700"
+                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-700"
                     />
                   </div>
                   <div>
@@ -258,7 +258,7 @@ export function BookingCheckoutModal({
                       placeholder="you@example.com"
                       value={customerEmail}
                       onChange={(e) => setCustomerEmail(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700"
+                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-700"
                     />
                   </div>
                 </div>
@@ -273,7 +273,7 @@ export function BookingCheckoutModal({
                       type="date"
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700"
+                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-700"
                     />
                   </div>
                   <div>
@@ -289,7 +289,7 @@ export function BookingCheckoutModal({
                       onChange={(e) =>
                         setTravellers(Math.min(16, Math.max(1, Number(e.target.value) || 1)))
                       }
-                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-700"
+                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-700"
                     />
                   </div>
                 </div>
@@ -302,7 +302,7 @@ export function BookingCheckoutModal({
                     id="bk-pickup"
                     value={pickupCity}
                     onChange={(e) => setPickupCity(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-700"
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-700"
                   >
                     <option value="Noida Sector 76 (Near Hanuman Mandir)">
                       Noida Sector 76 (Near Hanuman Mandir)
@@ -325,7 +325,7 @@ export function BookingCheckoutModal({
                     placeholder="e.g. Vegetarian meals, ground floor room for senior citizen"
                     value={specialRequests}
                     onChange={(e) => setSpecialRequests(e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700"
+                    className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-700"
                   />
                 </div>
 
@@ -378,7 +378,7 @@ export function BookingCheckoutModal({
                 <button
                   type="button"
                   onClick={validateTravellerStep}
-                  className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-blue-700 rounded-lg hover:bg-blue-800 transition-colors"
+                  className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-sky-700 rounded-lg hover:bg-sky-800 transition-colors"
                 >
                   Continue to Payment
                 </button>
@@ -407,7 +407,7 @@ export function BookingCheckoutModal({
                           onClick={() => setPaymentPlan(plan)}
                           className={`text-left p-3.5 rounded-lg border transition-colors ${
                             active
-                              ? 'border-blue-700 bg-blue-50/50'
+                              ? 'border-sky-700 bg-sky-50/50'
                               : 'border-slate-200 hover:border-slate-300'
                           }`}
                         >
@@ -472,7 +472,7 @@ export function BookingCheckoutModal({
                         placeholder="e.g. rohan.sharma@okicici"
                         value={upiId}
                         onChange={(e) => setUpiId(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700"
+                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-700"
                       />
                       <p className="text-xs text-slate-500">
                         Zero UPI surcharge · Instant booking confirmation &amp; digital GST receipt.
@@ -575,7 +575,7 @@ export function BookingCheckoutModal({
                     </div>
                     <div className="flex justify-between font-semibold text-slate-900">
                       <span>Paying Now</span>
-                      <span className="text-blue-700 tabular-nums">{formatINR(payableNow)}</span>
+                      <span className="text-sky-700 tabular-nums">{formatINR(payableNow)}</span>
                     </div>
                     {balanceDue > 0 && (
                       <div className="flex justify-between text-xs text-slate-500">
@@ -590,7 +590,7 @@ export function BookingCheckoutModal({
                   <button
                     type="button"
                     onClick={handleCompletePayment}
-                    className="w-full py-3 px-4 text-sm font-semibold text-white bg-blue-700 rounded-lg hover:bg-blue-800 transition-colors inline-flex items-center justify-center gap-2"
+                    className="w-full py-3 px-4 text-sm font-semibold text-white bg-sky-700 rounded-lg hover:bg-sky-800 transition-colors inline-flex items-center justify-center gap-2"
                   >
                     <Lock className="w-4 h-4" />
                     <span>Pay {formatINR(payableNow)} &amp; Confirm</span>
@@ -609,11 +609,11 @@ export function BookingCheckoutModal({
 
           {step === 'confirmed' && confirmedRecord && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-blue-50/70 border border-blue-200 rounded-xl p-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-sky-50/70 border border-sky-200 rounded-xl p-5">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-6 h-6 text-blue-700 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-6 h-6 text-sky-700 shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-xs font-semibold text-blue-800">
+                    <p className="text-xs font-semibold text-sky-800">
                       Booking Reference: <span className="font-mono">{confirmedRecord.bookingRef}</span>
                     </p>
                     <h3 className="text-lg font-semibold text-slate-900 mt-0.5">
@@ -644,7 +644,7 @@ export function BookingCheckoutModal({
                 </div>
                 <div>
                   <span className="text-slate-500 block">Paid ({confirmedRecord.paymentMethod})</span>
-                  <span className="font-semibold text-blue-700 tabular-nums">
+                  <span className="font-semibold text-sky-700 tabular-nums">
                     {formatINR(confirmedRecord.paidAmount)}
                   </span>
                 </div>
@@ -694,7 +694,7 @@ export function BookingCheckoutModal({
                     onClose();
                     onGoToMyTrips();
                   }}
-                  className="px-5 py-2.5 text-sm font-semibold text-white bg-blue-700 rounded-lg hover:bg-blue-800"
+                  className="px-5 py-2.5 text-sm font-semibold text-white bg-sky-700 rounded-lg hover:bg-sky-800"
                 >
                   Manage in My Trips
                 </button>

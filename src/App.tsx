@@ -11,15 +11,18 @@ import {
   Wallet,
 } from 'lucide-react';
 import { BookingCheckoutModal, CheckoutTarget } from './components/BookingCheckoutModal';
+import { BrandLogo } from './components/BrandLogo';
 import {
   computeCustomDraftPricing,
   CustomItineraryPlanner,
 } from './components/CustomItineraryPlanner';
+import { DestinationPageView } from './components/DestinationPageView';
 import { HeaderMegaMenu } from './components/HeaderMegaMenu';
 import { PackageModal } from './components/PackageModal';
 import { SmartImage } from './components/SmartImage';
 import { StateReviewsSection } from './components/StateReviewsSection';
 import { TripManagerSection } from './components/TripManagerSection';
+import { DestinationPageKey } from './data/destinationPages';
 import {
   COMPANY_INFO,
   generateDefaultCustomDays,
@@ -117,6 +120,8 @@ function createInitialDraft(): CustomItineraryDraft {
 
 export default function App() {
   const [activeStateTab, setActiveStateTab] = useState<'All States' | StateSlug>('All States');
+  const [activeDestinationPage, setActiveDestinationPage] =
+    useState<DestinationPageKey | null>(null);
 
   const [selectedPkg, setSelectedPkg] = useState<TravelPackage | null>(null);
   const [checkoutTarget, setCheckoutTarget] = useState<CheckoutTarget | null>(null);
@@ -219,13 +224,27 @@ export default function App() {
   }, [activeStateTab]);
 
   const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    setActiveDestinationPage(null);
+    window.setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 30);
   };
 
-  const handleStateExplore = (st: StateSlug) => {
-    setActiveStateTab(st);
-    scrollToSection('packages');
+  const openDestinationPage = (key: DestinationPageKey) => {
+    setActiveDestinationPage(key);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const goHome = () => {
+    setActiveDestinationPage(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const stateToDestKey = (st: StateSlug): DestinationPageKey => {
+    if (st === 'Uttarakhand') return 'uttarakhand';
+    if (st === 'Rajasthan') return 'rajasthan';
+    return 'himachal';
   };
 
   const handleOpenPlannerWithPreset = (
@@ -379,15 +398,31 @@ export default function App() {
         packages={PACKAGES}
         reviews={reviews}
         bookingsCount={bookings.length}
-        onSelectState={handleStateExplore}
+        onOpenDestinationPage={openDestinationPage}
+        onGoHome={goHome}
         onOpenPackage={(pkg) => setSelectedPkg(pkg)}
         onOpenPlannerWithPreset={handleOpenPlannerWithPreset}
         onScrollToSection={scrollToSection}
       />
 
+      {activeDestinationPage ? (
+        <main id="top" className="flex-1">
+          <DestinationPageView
+            destinationKey={activeDestinationPage}
+            packages={PACKAGES}
+            reviews={reviews}
+            onSwitchDestination={openDestinationPage}
+            onBackHome={goHome}
+            onOpenPackage={(pkg) => setSelectedPkg(pkg)}
+            onBookPackage={(pkg) => setCheckoutTarget({ type: 'package', pkg })}
+            onCustomizeState={(state) => handleOpenPlannerWithPreset(state)}
+            onOpenReviews={() => scrollToSection('reviews')}
+          />
+        </main>
+      ) : (
       <main id="top" className="flex-1">
-        {/* Hero Section matching reference layout */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-white via-sky-50/60 to-blue-100/50 border-b border-slate-200/70">
+        {/* Hero Section color-graded to Trippy Junction mountain & traveler logo */}
+        <section className="relative overflow-hidden bg-gradient-to-br from-white via-sky-50/75 to-amber-50/45 border-b border-slate-200/70">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 lg:py-16">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
               {/* Left Column: Breadcrumb, Split-color Headline, Subtext, Dual Pill CTAs, 4 Metric Cards */}
@@ -400,80 +435,80 @@ export default function App() {
                   <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
                   <span>Tour Packages</span>
                   <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-                  <span className="text-slate-800 font-medium">Domestic India</span>
+                  <span className="text-[#131736] font-semibold">Domestic India</span>
                 </nav>
 
                 <div className="space-y-3">
-                  <p className="text-xs font-semibold tracking-widest uppercase text-blue-600">
+                  <p className="text-xs font-semibold tracking-widest uppercase text-[#0284C7]">
                     Domestic Tour Packages · Noida Sector 76 Desk
                   </p>
-                  <h1 className="text-[clamp(2.35rem,4.4vw,3.85rem)] font-bold leading-[1.06] tracking-tight text-slate-900 text-balance">
+                  <h1 className="text-[clamp(2.35rem,4.4vw,3.85rem)] font-bold leading-[1.06] tracking-tight text-[#131736] text-balance">
                     India,
-                    <span className="block text-blue-600">Planned Your Way</span>
+                    <span className="block text-[#0284C7]">Planned Your Way</span>
                   </h1>
                   <p className="text-base text-slate-600 leading-relaxed max-w-xl">
                     No fixed departures. No rushed schedules. Just personalized domestic holidays across{' '}
-                    <span className="font-medium text-slate-800">Uttarakhand, Rajasthan &amp; Himachal</span>{' '}
+                    <span className="font-semibold text-[#131736]">Uttarakhand, Rajasthan &amp; Himachal</span>{' '}
                     crafted around your interests, stay tier, and budget—with direct support near Hanuman Mandir, Noida Sector 76.
                   </p>
                 </div>
 
-                {/* Dual Action Buttons matching screenshot */}
+                {/* Dual Action Buttons graded to Logo Navy + Sky Azure */}
                 <div className="flex flex-wrap items-center gap-3.5 pt-1">
                   <button
                     type="button"
                     onClick={() => scrollToSection('planner')}
-                    className="px-7 py-3.5 text-sm font-semibold text-white bg-blue-600 rounded-full shadow-md shadow-blue-600/20 hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0"
+                    className="px-7 py-3.5 text-sm font-semibold text-white bg-[#0284C7] rounded-full shadow-md shadow-sky-600/20 hover:bg-[#0369A1] transition-colors whitespace-nowrap shrink-0"
                   >
                     Plan Your Trip
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToSection('packages')}
-                    className="px-7 py-3.5 text-sm font-semibold text-blue-600 bg-white border border-blue-200 rounded-full hover:bg-blue-50 transition-colors whitespace-nowrap shrink-0"
+                    className="px-7 py-3.5 text-sm font-semibold text-[#131736] bg-white border border-slate-300 rounded-full hover:border-[#0284C7] hover:text-[#0284C7] transition-colors whitespace-nowrap shrink-0"
                   >
                     Browse Packages
                   </button>
                 </div>
 
-                {/* 4 Horizontal Trust / Metric Cards matching bottom-left of screenshot */}
+                {/* 4 Horizontal Trust / Metric Cards echoing Logo Mountain Hues */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
                   <div className="bg-white/95 border border-slate-200/80 rounded-2xl p-4 text-center shadow-xs">
-                    <div className="w-9 h-9 mx-auto mb-2.5 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <div className="w-9 h-9 mx-auto mb-2.5 rounded-full bg-sky-50 text-[#0284C7] flex items-center justify-center">
                       <Briefcase className="w-4 h-4" />
                     </div>
                     <p className="text-xs leading-snug">
-                      <span className="font-bold text-blue-600 tabular-nums">12K+</span>{' '}
+                      <span className="font-bold text-[#131736] tabular-nums">12K+</span>{' '}
                       <span className="text-slate-600">Trips Planned</span>
                     </p>
                   </div>
 
                   <div className="bg-white/95 border border-slate-200/80 rounded-2xl p-4 text-center shadow-xs">
-                    <div className="w-9 h-9 mx-auto mb-2.5 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <div className="w-9 h-9 mx-auto mb-2.5 rounded-full bg-emerald-50 text-[#16A34A] flex items-center justify-center">
                       <ShieldCheck className="w-4 h-4" />
                     </div>
                     <p className="text-xs leading-snug">
-                      <span className="font-bold text-blue-600 tabular-nums">24x7</span>{' '}
+                      <span className="font-bold text-[#131736] tabular-nums">24x7</span>{' '}
                       <span className="text-slate-600">On Trip Support</span>
                     </p>
                   </div>
 
                   <div className="bg-white/95 border border-slate-200/80 rounded-2xl p-4 text-center shadow-xs">
-                    <div className="w-9 h-9 mx-auto mb-2.5 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
-                      <Star className="w-4 h-4 fill-blue-600 text-blue-600" />
+                    <div className="w-9 h-9 mx-auto mb-2.5 rounded-full bg-amber-50 text-[#D97706] flex items-center justify-center">
+                      <Star className="w-4 h-4 fill-[#F59E0B] text-[#F59E0B]" />
                     </div>
                     <p className="text-xs leading-snug">
-                      <span className="font-bold text-blue-600 tabular-nums">{overallRating}/5</span>{' '}
+                      <span className="font-bold text-[#131736] tabular-nums">{overallRating}/5</span>{' '}
                       <span className="text-slate-600">Traveler Rating</span>
                     </p>
                   </div>
 
                   <div className="bg-white/95 border border-slate-200/80 rounded-2xl p-4 text-center shadow-xs">
-                    <div className="w-9 h-9 mx-auto mb-2.5 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <div className="w-9 h-9 mx-auto mb-2.5 rounded-full bg-red-50 text-[#DC2626] flex items-center justify-center">
                       <Wallet className="w-4 h-4" />
                     </div>
                     <p className="text-xs leading-snug">
-                      <span className="font-bold text-blue-600 tabular-nums">100%</span>{' '}
+                      <span className="font-bold text-[#131736] tabular-nums">100%</span>{' '}
                       <span className="text-slate-600">Flexible Planning</span>
                     </p>
                   </div>
@@ -487,7 +522,7 @@ export default function App() {
                   <div className="col-span-7 relative">
                     <button
                       type="button"
-                      onClick={() => handleStateExplore('Uttarakhand')}
+                      onClick={() => openDestinationPage('uttarakhand')}
                       className="group relative w-full h-72 sm:h-88 rounded-2xl overflow-hidden shadow-md block text-left"
                     >
                       <SmartImage
@@ -509,10 +544,10 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => scrollToSection('reviews')}
-                      className="relative -mt-6 ml-2 sm:ml-3 z-10 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 shadow-md flex items-center gap-2.5 hover:border-blue-300 transition-colors text-left"
+                      className="relative -mt-6 ml-2 sm:ml-3 z-10 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 shadow-md flex items-center gap-2.5 hover:border-sky-300 transition-colors text-left"
                     >
-                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                        <Star className="w-4 h-4 fill-blue-600" />
+                      <span className="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                        <Star className="w-4 h-4 fill-sky-600" />
                       </span>
                       <span>
                         <span className="block text-xs font-bold text-slate-900 tabular-nums">
@@ -529,7 +564,7 @@ export default function App() {
                   <div className="col-span-5 flex flex-col gap-3.5">
                     <button
                       type="button"
-                      onClick={() => handleStateExplore('Himachal Pradesh')}
+                      onClick={() => openDestinationPage('himachal')}
                       className="group relative flex-1 min-h-[140px] rounded-2xl overflow-hidden shadow-md block text-left"
                     >
                       <SmartImage
@@ -549,7 +584,7 @@ export default function App() {
 
                     <button
                       type="button"
-                      onClick={() => handleStateExplore('Rajasthan')}
+                      onClick={() => openDestinationPage('rajasthan')}
                       className="group relative flex-1 min-h-[140px] rounded-2xl overflow-hidden shadow-md block text-left"
                     >
                       <SmartImage
@@ -610,7 +645,7 @@ export default function App() {
         <section id="destinations" className="py-16 sm:py-20 bg-slate-50/70">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="max-w-2xl mb-10">
-              <p className="text-sm font-medium text-blue-600 mb-1.5">
+              <p className="text-sm font-medium text-sky-600 mb-1.5">
                 Domestic Destinations
               </p>
               <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 text-balance">
@@ -644,7 +679,7 @@ export default function App() {
                             {ratingInfo.avg} ({ratingInfo.count})
                           </span>
                         </div>
-                        <p className="text-xs font-medium text-blue-600">{info.tagline}</p>
+                        <p className="text-xs font-medium text-sky-600">{info.tagline}</p>
                         <p className="text-sm text-slate-600 leading-relaxed">{info.description}</p>
                         <div className="pt-2 border-t border-slate-100 text-xs text-slate-500 space-y-1">
                           <p>
@@ -662,10 +697,10 @@ export default function App() {
                     <div className="px-6 pb-6 flex items-center justify-between gap-3">
                       <button
                         type="button"
-                        onClick={() => handleStateExplore(st)}
-                        className="text-xs font-semibold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1"
+                        onClick={() => openDestinationPage(stateToDestKey(st))}
+                        className="text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1"
                       >
-                        <span>View {st} Packages</span>
+                        <span>Explore {st}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                       <button
@@ -697,7 +732,7 @@ export default function App() {
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
               <div>
-                <p className="text-sm font-medium text-blue-600 mb-1.5">
+                <p className="text-sm font-medium text-sky-600 mb-1.5">
                   Personalized Packages
                 </p>
                 <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 text-balance">
@@ -775,7 +810,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setCheckoutTarget({ type: 'package', pkg })}
-                          className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap"
+                          className="px-3.5 py-2 text-xs font-semibold text-white bg-sky-600 rounded-lg hover:bg-sky-700 transition-colors whitespace-nowrap"
                         >
                           Book
                         </button>
@@ -828,7 +863,7 @@ export default function App() {
 
               <div className="lg:col-span-6 border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
                 <div className="space-y-3">
-                  <p className="text-sm font-medium text-blue-600">
+                  <p className="text-sm font-medium text-sky-600">
                     Local Base &amp; Customer Support
                   </p>
                   <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900">
@@ -840,18 +875,18 @@ export default function App() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-sm">
                     <div className="flex items-start gap-2.5">
-                      <MapPin className="w-4 h-4 text-blue-600 shrink-0 mt-1" />
+                      <MapPin className="w-4 h-4 text-sky-600 shrink-0 mt-1" />
                       <div>
                         <p className="font-semibold text-slate-900">{COMPANY_INFO.addressLine1}</p>
                         <p className="text-xs text-slate-600">{COMPANY_INFO.addressLine2}</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-2.5">
-                      <Phone className="w-4 h-4 text-blue-600 shrink-0 mt-1" />
+                      <Phone className="w-4 h-4 text-sky-600 shrink-0 mt-1" />
                       <div>
                         <a
                           href={`tel:${COMPANY_INFO.phone}`}
-                          className="font-semibold text-slate-900 hover:text-blue-600 tabular-nums"
+                          className="font-semibold text-slate-900 hover:text-sky-600 tabular-nums"
                         >
                           {COMPANY_INFO.formattedPhone}
                         </a>
@@ -878,14 +913,14 @@ export default function App() {
                       placeholder="Your name"
                       value={callbackName}
                       onChange={(e) => setCallbackName(e.target.value)}
-                      className="px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-sky-600"
                     />
                     <input
                       type="tel"
                       placeholder="10-digit mobile"
                       value={callbackPhone}
                       onChange={(e) => setCallbackPhone(e.target.value)}
-                      className="px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-sky-600"
                     />
                     <select
                       value={callbackState}
@@ -903,7 +938,7 @@ export default function App() {
                     <p className="text-xs text-red-700">{callbackError}</p>
                   )}
                   {callbackSubmitted && (
-                    <p className="text-xs font-medium text-blue-700">
+                    <p className="text-xs font-medium text-sky-700">
                       Callback scheduled! Our Noida Sector 76 advisor will call you shortly from {COMPANY_INFO.phone}.
                     </p>
                   )}
@@ -921,16 +956,18 @@ export default function App() {
           </div>
         </section>
       </main>
+      )}
 
-      {/* Quiet Editorial Footer */}
-      <footer className="bg-slate-950 text-slate-300 border-t border-slate-800">
+      {/* Quiet Editorial Footer Graded to Logo Midnight Navy */}
+      <footer className="bg-[#111530] text-slate-300">
+        <div className="h-[3px] w-full bg-gradient-to-r from-[#E53935] via-[#F59E0B] via-[#0EA5E9] to-[#16A34A]" />
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
-          <div className="md:col-span-2 space-y-2.5">
-            <p className="font-display text-xl font-bold text-white">{COMPANY_INFO.name}</p>
-            <p className="text-xs text-slate-400 max-w-sm leading-relaxed">
+          <div className="md:col-span-2 space-y-3">
+            <BrandLogo variant="full" />
+            <p className="text-xs text-slate-300 max-w-sm leading-relaxed pt-1">
               Domestic India travel planners specializing in Uttarakhand, Rajasthan, and Himachal Pradesh with personalized itineraries, integrated bookings, and on-ground support.
             </p>
-            <p className="text-xs text-slate-400 pt-1">
+            <p className="text-xs text-slate-400">
               {COMPANY_INFO.addressLine1}, {COMPANY_INFO.addressLine2}
             </p>
           </div>

@@ -22,8 +22,10 @@ import {
   NOIDA_DESK_IMAGE,
   STATE_OVERVIEWS,
 } from '../data/travelData';
+import { DestinationPageKey } from '../data/destinationPages';
 import { StateReview, StateSlug, StayTier, TravelPackage, TripPace } from '../types';
 import { formatINR } from '../utils/format';
+import { BrandLogo } from './BrandLogo';
 import { SmartImage } from './SmartImage';
 
 type MenuKey = 'group' | 'customized' | 'winter' | 'reviews' | 'more' | 'search' | null;
@@ -33,7 +35,8 @@ interface HeaderMegaMenuProps {
   packages: TravelPackage[];
   reviews: StateReview[];
   bookingsCount: number;
-  onSelectState: (state: StateSlug) => void;
+  onOpenDestinationPage: (key: DestinationPageKey) => void;
+  onGoHome: () => void;
   onOpenPackage: (pkg: TravelPackage) => void;
   onOpenPlannerWithPreset: (state: StateSlug, pace?: TripPace, stayTier?: StayTier) => void;
   onScrollToSection: (sectionId: string) => void;
@@ -44,7 +47,7 @@ const GROUP_CATEGORIES: {
   title: string;
   subtitle: string;
   icon: typeof Briefcase;
-  tiles: { label: string; state: StateSlug; image: string; pkgId?: string }[];
+  tiles: { label: string; destKey: DestinationPageKey; image: string }[];
   trending: { title: string; subtitle: string; pkgId: string }[];
 }[] = [
   {
@@ -55,51 +58,43 @@ const GROUP_CATEGORIES: {
     tiles: [
       {
         label: 'Himachal',
-        state: 'Himachal Pradesh',
+        destKey: 'himachal',
         image: STATE_OVERVIEWS['Himachal Pradesh'].image,
-        pkgId: 'pkg-hp-shimla-manali',
       },
       {
         label: 'Uttarakhand',
-        state: 'Uttarakhand',
+        destKey: 'uttarakhand',
         image: STATE_OVERVIEWS.Uttarakhand.image,
-        pkgId: 'pkg-uk-rishikesh-mussoorie',
       },
       {
         label: 'Spiti Valley',
-        state: 'Himachal Pradesh',
+        destKey: 'spiti',
         image: HERO_IMAGE,
-        pkgId: 'pkg-hp-spiti-circuit',
       },
       {
         label: 'Rajasthan',
-        state: 'Rajasthan',
+        destKey: 'rajasthan',
         image: STATE_OVERVIEWS.Rajasthan.image,
-        pkgId: 'pkg-rj-jaipur-udaipur',
       },
       {
         label: 'Rishikesh',
-        state: 'Uttarakhand',
+        destKey: 'rishikesh',
         image: STATE_OVERVIEWS.Uttarakhand.image,
-        pkgId: 'pkg-uk-rishikesh-mussoorie',
       },
       {
         label: 'Jaisalmer',
-        state: 'Rajasthan',
+        destKey: 'jaisalmer',
         image: STATE_OVERVIEWS.Rajasthan.image,
-        pkgId: 'pkg-rj-jodhpur-jaisalmer',
       },
       {
         label: 'Bir Billing',
-        state: 'Himachal Pradesh',
+        destKey: 'bir',
         image: STATE_OVERVIEWS['Himachal Pradesh'].image,
-        pkgId: 'pkg-hp-dharamshala-bir',
       },
       {
         label: 'Jim Corbett',
-        state: 'Uttarakhand',
+        destKey: 'corbett',
         image: HERO_IMAGE,
-        pkgId: 'pkg-uk-nainital-corbett',
       },
     ],
     trending: [
@@ -133,27 +128,23 @@ const GROUP_CATEGORIES: {
     tiles: [
       {
         label: 'Spiti 4x4 Circuit',
-        state: 'Himachal Pradesh',
+        destKey: 'spiti',
         image: HERO_IMAGE,
-        pkgId: 'pkg-hp-spiti-circuit',
       },
       {
         label: 'Thar Desert Drive',
-        state: 'Rajasthan',
+        destKey: 'jaisalmer',
         image: STATE_OVERVIEWS.Rajasthan.image,
-        pkgId: 'pkg-rj-jodhpur-jaisalmer',
       },
       {
-        label: 'Atal Tunnel & Sissu',
-        state: 'Himachal Pradesh',
+        label: 'Himachal Valley',
+        destKey: 'himachal',
         image: STATE_OVERVIEWS['Himachal Pradesh'].image,
-        pkgId: 'pkg-hp-shimla-manali',
       },
       {
-        label: 'Mussoorie Ridge Drive',
-        state: 'Uttarakhand',
+        label: 'Mussoorie Drive',
+        destKey: 'rishikesh',
         image: STATE_OVERVIEWS.Uttarakhand.image,
-        pkgId: 'pkg-uk-rishikesh-mussoorie',
       },
     ],
     trending: [
@@ -176,28 +167,24 @@ const GROUP_CATEGORIES: {
     icon: Mountain,
     tiles: [
       {
-        label: 'Chopta Tungnath',
-        state: 'Uttarakhand',
+        label: 'Uttarakhand Treks',
+        destKey: 'uttarakhand',
         image: HERO_IMAGE,
-        pkgId: 'pkg-uk-auli-chopta',
       },
       {
-        label: 'Auli Gorson Bugyal',
-        state: 'Uttarakhand',
-        image: STATE_OVERVIEWS.Uttarakhand.image,
-        pkgId: 'pkg-uk-auli-chopta',
-      },
-      {
-        label: 'Dharamkot Trails',
-        state: 'Himachal Pradesh',
+        label: 'Himachal Ridges',
+        destKey: 'himachal',
         image: STATE_OVERVIEWS['Himachal Pradesh'].image,
-        pkgId: 'pkg-hp-dharamshala-bir',
       },
       {
-        label: 'Landour Cedar Walk',
-        state: 'Uttarakhand',
+        label: 'Bir Billing',
+        destKey: 'bir',
+        image: STATE_OVERVIEWS['Himachal Pradesh'].image,
+      },
+      {
+        label: 'Rishikesh & Landour',
+        destKey: 'rishikesh',
         image: STATE_OVERVIEWS.Uttarakhand.image,
-        pkgId: 'pkg-uk-rishikesh-mussoorie',
       },
     ],
     trending: [
@@ -221,27 +208,23 @@ const GROUP_CATEGORIES: {
     tiles: [
       {
         label: 'Nainital & Corbett',
-        state: 'Uttarakhand',
+        destKey: 'corbett',
         image: STATE_OVERVIEWS.Uttarakhand.image,
-        pkgId: 'pkg-uk-nainital-corbett',
       },
       {
         label: 'Jaipur & Udaipur',
-        state: 'Rajasthan',
+        destKey: 'rajasthan',
         image: STATE_OVERVIEWS.Rajasthan.image,
-        pkgId: 'pkg-rj-jaipur-udaipur',
       },
       {
-        label: 'Ranthambore Safari',
-        state: 'Rajasthan',
+        label: 'Jaisalmer Dunes',
+        destKey: 'jaisalmer',
         image: STATE_OVERVIEWS.Rajasthan.image,
-        pkgId: 'pkg-rj-ranthambore-jaipur',
       },
       {
         label: 'Shimla & Manali',
-        state: 'Himachal Pradesh',
+        destKey: 'himachal',
         image: STATE_OVERVIEWS['Himachal Pradesh'].image,
-        pkgId: 'pkg-hp-shimla-manali',
       },
     ],
     trending: [
@@ -263,7 +246,8 @@ export function HeaderMegaMenu({
   packages,
   reviews,
   bookingsCount,
-  onSelectState,
+  onOpenDestinationPage,
+  onGoHome,
   onOpenPackage,
   onOpenPlannerWithPreset,
   onScrollToSection,
@@ -319,7 +303,7 @@ export function HeaderMegaMenu({
     setActiveMenu((prev) => (prev === key ? null : key));
   };
 
-  const handleFindAndOpenPkg = (pkgId?: string, fallbackState?: StateSlug) => {
+  const handleFindAndOpenPkg = (pkgId?: string) => {
     setActiveMenu(null);
     if (pkgId) {
       const found = packages.find((p) => p.id === pkgId);
@@ -328,9 +312,7 @@ export function HeaderMegaMenu({
         return;
       }
     }
-    if (fallbackState) {
-      onSelectState(fallbackState);
-    }
+    onOpenDestinationPage('all');
   };
 
   const currentGroupCategory =
@@ -355,14 +337,19 @@ export function HeaderMegaMenu({
       className="sticky top-0 z-40"
     >
       <header className="bg-white/95 backdrop-blur-xs border-b border-slate-200/80 relative z-40">
+        <div className="h-[3px] w-full bg-gradient-to-r from-[#E53935] via-[#F59E0B] via-[#0EA5E9] to-[#16A34A]" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
-          {/* Zone 1: Brand Wordmark */}
+          {/* Zone 1: Rearranged Horizontal Brand Logo */}
           <a
             href="#top"
-            onClick={() => setActiveMenu(null)}
-            className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+            onClick={(e) => {
+              e.preventDefault();
+              setActiveMenu(null);
+              onGoHome();
+            }}
+            className="whitespace-nowrap shrink-0"
           >
-            Trippy <span className="text-blue-600">Junction</span>
+            <BrandLogo variant="horizontal" />
           </a>
 
           {/* Zone 2: Interactive Mega-Menu Navigation Items */}
@@ -374,8 +361,8 @@ export function HeaderMegaMenu({
               aria-expanded={activeMenu === 'group'}
               className={`h-full inline-flex items-center gap-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                 activeMenu === 'group'
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent hover:text-blue-600'
+                  ? 'border-sky-600 text-sky-600'
+                  : 'border-transparent hover:text-sky-600'
               }`}
             >
               <span>Group Trips</span>
@@ -393,8 +380,8 @@ export function HeaderMegaMenu({
               aria-expanded={activeMenu === 'customized'}
               className={`h-full inline-flex items-center gap-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                 activeMenu === 'customized'
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent hover:text-blue-600'
+                  ? 'border-sky-600 text-sky-600'
+                  : 'border-transparent hover:text-sky-600'
               }`}
             >
               <span>Customized</span>
@@ -426,8 +413,8 @@ export function HeaderMegaMenu({
               aria-expanded={activeMenu === 'reviews'}
               className={`h-full inline-flex items-center gap-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                 activeMenu === 'reviews'
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent hover:text-blue-600'
+                  ? 'border-sky-600 text-sky-600'
+                  : 'border-transparent hover:text-sky-600'
               }`}
             >
               <span>State Reviews</span>
@@ -445,8 +432,8 @@ export function HeaderMegaMenu({
               aria-expanded={activeMenu === 'more'}
               className={`h-full inline-flex items-center gap-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                 activeMenu === 'more'
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent hover:text-blue-600'
+                  ? 'border-sky-600 text-sky-600'
+                  : 'border-transparent hover:text-sky-600'
               }`}
             >
               <span>More</span>
@@ -481,8 +468,8 @@ export function HeaderMegaMenu({
               aria-label="Search destinations and packages"
               className={`hidden sm:inline-flex w-9 h-9 rounded-full items-center justify-center transition-colors shrink-0 ${
                 activeMenu === 'search'
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-blue-600 text-white hover:bg-blue-700'
+                  ? 'bg-[#131736] text-white'
+                  : 'bg-[#0284C7] text-white hover:bg-[#0369A1]'
               }`}
             >
               <Search className="w-4 h-4" />
@@ -494,7 +481,7 @@ export function HeaderMegaMenu({
                 setActiveMenu(null);
                 onScrollToSection('my-trips');
               }}
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-full hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#131736] rounded-full hover:bg-[#1E2554] transition-colors whitespace-nowrap shrink-0"
             >
               <span>My Trips ({bookingsCount})</span>
             </button>
@@ -514,17 +501,23 @@ export function HeaderMegaMenu({
         {mobileOpen && (
           <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
             <div className="grid grid-cols-3 gap-2">
-              {states.map((st) => (
+              {(
+                [
+                  { label: 'Himachal', key: 'himachal' as DestinationPageKey },
+                  { label: 'Uttarakhand', key: 'uttarakhand' as DestinationPageKey },
+                  { label: 'Rajasthan', key: 'rajasthan' as DestinationPageKey },
+                ] as const
+              ).map((item) => (
                 <button
-                  key={st}
+                  key={item.key}
                   type="button"
                   onClick={() => {
                     setMobileOpen(false);
-                    onSelectState(st);
+                    onOpenDestinationPage(item.key);
                   }}
                   className="px-2.5 py-2 text-xs font-semibold text-slate-800 bg-slate-100 rounded-lg text-center"
                 >
-                  {st === 'Himachal Pradesh' ? 'Himachal' : st}
+                  {item.label}
                 </button>
               ))}
             </div>
@@ -543,7 +536,7 @@ export function HeaderMegaMenu({
                     setMobileOpen(false);
                     onScrollToSection(item.id);
                   }}
-                  className="block w-full text-left py-2 text-sm font-medium text-slate-700 hover:text-blue-600"
+                  className="block w-full text-left py-2 text-sm font-medium text-slate-700 hover:text-sky-600"
                 >
                   {item.label}
                 </button>
@@ -551,7 +544,7 @@ export function HeaderMegaMenu({
             </div>
             <a
               href={`tel:${COMPANY_INFO.phone}`}
-              className="block w-full text-center py-2.5 text-xs font-semibold text-white bg-blue-600 rounded-lg tabular-nums"
+              className="block w-full text-center py-2.5 text-xs font-semibold text-white bg-sky-600 rounded-lg tabular-nums"
             >
               Call Desk: {COMPANY_INFO.formattedPhone}
             </a>
@@ -583,14 +576,14 @@ export function HeaderMegaMenu({
                           onClick={() => setActiveGroupCat(cat.key)}
                           className={`w-full text-left p-3 rounded-xl flex items-start gap-3 transition-colors ${
                             isActive
-                              ? 'bg-blue-50/90 text-slate-900'
+                              ? 'bg-sky-50/90 text-slate-900'
                               : 'hover:bg-slate-50 text-slate-700'
                           }`}
                         >
                           <span
                             className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${
                               isActive
-                                ? 'bg-white border-blue-200 text-blue-600'
+                                ? 'bg-white border-sky-200 text-sky-600'
                                 : 'bg-white border-slate-200 text-slate-600'
                             }`}
                           >
@@ -623,7 +616,10 @@ export function HeaderMegaMenu({
                       <button
                         key={`${tile.label}-${idx}`}
                         type="button"
-                        onClick={() => handleFindAndOpenPkg(tile.pkgId, tile.state)}
+                        onClick={() => {
+                          setActiveMenu(null);
+                          onOpenDestinationPage(tile.destKey);
+                        }}
                         className="group relative h-16 rounded-lg overflow-hidden text-left shadow-xs"
                       >
                         <SmartImage
@@ -648,11 +644,11 @@ export function HeaderMegaMenu({
                       type="button"
                       onClick={() => {
                         setActiveMenu(null);
-                        onScrollToSection('packages');
+                        onOpenDestinationPage('all');
                       }}
-                      className="text-xs font-semibold text-blue-600 hover:underline whitespace-nowrap"
+                      className="text-xs font-semibold text-sky-600 hover:underline whitespace-nowrap"
                     >
-                      All Packages
+                      All Destinations
                     </button>
                   </div>
                 </div>
@@ -670,7 +666,7 @@ export function HeaderMegaMenu({
                         onClick={() => handleFindAndOpenPkg(item.pkgId)}
                         className="w-full text-left group"
                       >
-                        <p className="text-sm font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">
+                        <p className="text-sm font-semibold text-slate-900 group-hover:text-sky-600 transition-colors">
                           {item.title}
                         </p>
                         <p className="text-xs text-slate-500 mt-0.5">{item.subtitle}</p>
@@ -697,7 +693,7 @@ export function HeaderMegaMenu({
                           className="w-full text-left group flex items-start justify-between gap-2"
                         >
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-slate-900 group-hover:text-blue-600 truncate">
+                            <p className="text-sm font-semibold text-slate-900 group-hover:text-sky-600 truncate">
                               {pkg.title}
                             </p>
                             <p className="text-xs text-slate-500">
@@ -724,9 +720,9 @@ export function HeaderMegaMenu({
                         type="button"
                         onClick={() => {
                           setActiveMenu(null);
-                          onScrollToSection('packages');
+                          onOpenDestinationPage('all');
                         }}
-                        className="self-start px-3.5 py-1.5 text-xs font-semibold text-white bg-blue-600 rounded-full hover:bg-blue-700 transition-colors"
+                        className="self-start px-3.5 py-1.5 text-xs font-semibold text-white bg-sky-600 rounded-full hover:bg-sky-700 transition-colors"
                       >
                         View All Trips
                       </button>
@@ -777,9 +773,9 @@ export function HeaderMegaMenu({
                           setActiveMenu(null);
                           onOpenPlannerWithPreset('Uttarakhand', item.pace, item.tier);
                         }}
-                        className="w-full text-left p-3 rounded-xl hover:bg-blue-50/70 flex items-start gap-3 transition-colors"
+                        className="w-full text-left p-3 rounded-xl hover:bg-sky-50/70 flex items-start gap-3 transition-colors"
                       >
-                        <span className="w-9 h-9 rounded-lg border border-slate-200 bg-white text-blue-600 flex items-center justify-center shrink-0">
+                        <span className="w-9 h-9 rounded-lg border border-slate-200 bg-white text-sky-600 flex items-center justify-center shrink-0">
                           <Icon className="w-4 h-4" />
                         </span>
                         <div>
@@ -806,7 +802,7 @@ export function HeaderMegaMenu({
                           setActiveMenu(null);
                           onOpenPlannerWithPreset(st);
                         }}
-                        className="group border border-slate-200 rounded-xl overflow-hidden text-left hover:border-blue-400 transition-colors"
+                        className="group border border-slate-200 rounded-xl overflow-hidden text-left hover:border-sky-400 transition-colors"
                       >
                         <div className="h-28 overflow-hidden bg-slate-100">
                           <SmartImage
@@ -817,7 +813,7 @@ export function HeaderMegaMenu({
                           />
                         </div>
                         <div className="p-3">
-                          <p className="text-sm font-semibold text-slate-900 group-hover:text-blue-600">
+                          <p className="text-sm font-semibold text-slate-900 group-hover:text-sky-600">
                             {st}
                           </p>
                           <p className="text-xs text-slate-500 mt-0.5">
@@ -831,7 +827,7 @@ export function HeaderMegaMenu({
 
                 <div className="col-span-3 flex flex-col justify-between bg-slate-50 rounded-xl p-5 border border-slate-200">
                   <div className="space-y-2">
-                    <p className="text-xs font-semibold text-blue-600 uppercase tracking-wider">
+                    <p className="text-xs font-semibold text-sky-600 uppercase tracking-wider">
                       Live Pricing &amp; Booking
                     </p>
                     <h4 className="text-base font-semibold text-slate-900">
@@ -847,7 +843,7 @@ export function HeaderMegaMenu({
                       setActiveMenu(null);
                       onScrollToSection('planner');
                     }}
-                    className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-blue-600 rounded-full hover:bg-blue-700 transition-colors"
+                    className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-sky-600 rounded-full hover:bg-sky-700 transition-colors"
                   >
                     Open Itinerary Planner
                   </button>
@@ -874,7 +870,7 @@ export function HeaderMegaMenu({
                       setActiveMenu(null);
                       onScrollToSection('packages');
                     }}
-                    className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline"
+                    className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 hover:underline"
                   >
                     <span>Browse All Seasonal Trips</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -896,7 +892,7 @@ export function HeaderMegaMenu({
                           setActiveMenu(null);
                           onOpenPackage(pkg);
                         }}
-                        className="group border border-slate-200 rounded-xl overflow-hidden text-left hover:border-blue-400 transition-colors"
+                        className="group border border-slate-200 rounded-xl overflow-hidden text-left hover:border-sky-400 transition-colors"
                       >
                         <div className="h-28 overflow-hidden bg-slate-100">
                           <SmartImage
@@ -910,10 +906,10 @@ export function HeaderMegaMenu({
                           <p className="text-xs text-slate-500">
                             {pkg.state} · {pkg.durationDays}D/{pkg.durationNights}N
                           </p>
-                          <p className="text-sm font-semibold text-slate-900 group-hover:text-blue-600 line-clamp-1">
+                          <p className="text-sm font-semibold text-slate-900 group-hover:text-sky-600 line-clamp-1">
                             {pkg.title}
                           </p>
-                          <p className="text-xs font-semibold text-blue-600 tabular-nums">
+                          <p className="text-xs font-semibold text-sky-600 tabular-nums">
                             {formatINR(pkg.basePricePerPerson)} / person
                           </p>
                         </div>
@@ -945,7 +941,7 @@ export function HeaderMegaMenu({
                             setActiveMenu(null);
                             onScrollToSection('reviews');
                           }}
-                          className="w-full p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 flex items-center justify-between text-left transition-colors"
+                          className="w-full p-3.5 rounded-xl border border-slate-200 hover:border-sky-400 flex items-center justify-between text-left transition-colors"
                         >
                           <div>
                             <p className="text-sm font-semibold text-slate-900">{st}</p>
@@ -970,7 +966,7 @@ export function HeaderMegaMenu({
                       className="border border-slate-200 rounded-xl p-4 flex flex-col justify-between bg-slate-50/70"
                     >
                       <div className="space-y-1.5">
-                        <p className="text-xs font-medium text-blue-600">
+                        <p className="text-xs font-medium text-sky-600">
                           {rev.state} · {rev.rating}.0 ★
                         </p>
                         <p className="text-sm font-semibold text-slate-900 line-clamp-1">
@@ -993,7 +989,7 @@ export function HeaderMegaMenu({
                         setActiveMenu(null);
                         onScrollToSection('reviews');
                       }}
-                      className="text-xs font-semibold text-blue-600 hover:underline"
+                      className="text-xs font-semibold text-sky-600 hover:underline"
                     >
                       Read All &amp; Write a Review
                     </button>
@@ -1015,10 +1011,10 @@ export function HeaderMegaMenu({
                       setActiveMenu(null);
                       onScrollToSection('my-trips');
                     }}
-                    className="w-full text-left p-3 rounded-xl hover:bg-blue-50/70 transition-colors"
+                    className="w-full text-left p-3 rounded-xl hover:bg-sky-50/70 transition-colors"
                   >
                     <p className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                      <Calendar className="w-4 h-4 text-blue-600" />
+                      <Calendar className="w-4 h-4 text-sky-600" />
                       <span>My Trips Manager ({bookingsCount})</span>
                     </p>
                     <p className="text-xs text-slate-500 mt-0.5">
@@ -1032,10 +1028,10 @@ export function HeaderMegaMenu({
                       setActiveMenu(null);
                       onScrollToSection('support');
                     }}
-                    className="w-full text-left p-3 rounded-xl hover:bg-blue-50/70 transition-colors"
+                    className="w-full text-left p-3 rounded-xl hover:bg-sky-50/70 transition-colors"
                   >
                     <p className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-blue-600" />
+                      <MapPin className="w-4 h-4 text-sky-600" />
                       <span>Noida Sector 76 Walk-In Desk</span>
                     </p>
                     <p className="text-xs text-slate-500 mt-0.5">
@@ -1045,7 +1041,7 @@ export function HeaderMegaMenu({
                 </div>
 
                 <div className="col-span-4 space-y-2">
-                  <p className="text-xs font-semibold text-blue-600 uppercase tracking-wider">
+                  <p className="text-xs font-semibold text-sky-600 uppercase tracking-wider">
                     Direct Customer Desk
                   </p>
                   <h4 className="text-lg font-semibold text-slate-900">
@@ -1054,9 +1050,9 @@ export function HeaderMegaMenu({
                   <p className="text-xs text-slate-600">{COMPANY_INFO.addressLine2}</p>
                   <a
                     href={`tel:${COMPANY_INFO.phone}`}
-                    className="inline-flex items-center gap-2 text-sm font-bold text-slate-900 hover:text-blue-600 pt-1 tabular-nums"
+                    className="inline-flex items-center gap-2 text-sm font-bold text-slate-900 hover:text-sky-600 pt-1 tabular-nums"
                   >
-                    <Phone className="w-4 h-4 text-blue-600" />
+                    <Phone className="w-4 h-4 text-sky-600" />
                     <span>{COMPANY_INFO.formattedPhone}</span>
                   </a>
                 </div>
@@ -1083,7 +1079,7 @@ export function HeaderMegaMenu({
                     placeholder="Search Uttarakhand, Rajasthan, Himachal, Rishikesh, Jaipur, Spiti..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="flex-1 text-sm py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="flex-1 text-sm py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-600"
                   />
                 </div>
 
@@ -1096,9 +1092,9 @@ export function HeaderMegaMenu({
                         setActiveMenu(null);
                         onOpenPackage(pkg);
                       }}
-                      className="text-left p-3 border border-slate-200 rounded-xl hover:border-blue-400 transition-colors"
+                      className="text-left p-3 border border-slate-200 rounded-xl hover:border-sky-400 transition-colors"
                     >
-                      <p className="text-xs text-blue-600 font-medium">{pkg.state}</p>
+                      <p className="text-xs text-sky-600 font-medium">{pkg.state}</p>
                       <p className="text-sm font-semibold text-slate-900 line-clamp-1 mt-0.5">
                         {pkg.title}
                       </p>

@@ -97,7 +97,7 @@ export function StateReviewsSection({
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div className="max-w-2xl">
-            <p className="text-sm font-medium text-blue-700 mb-1.5">
+            <p className="text-sm font-medium text-sky-700 mb-1.5">
               State-by-State Traveller Reviews
             </p>
             <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 text-balance">
@@ -122,7 +122,7 @@ export function StateReviewsSection({
               onClick={() => setSelectedState(st.state)}
               className={`text-left p-5 rounded-xl border transition-colors ${
                 selectedState === st.state
-                  ? 'border-blue-700 bg-blue-50/40'
+                  ? 'border-sky-700 bg-sky-50/40'
                   : 'border-slate-200 bg-slate-50/60 hover:border-slate-300'
               }`}
             >
@@ -159,7 +159,7 @@ export function StateReviewsSection({
             ))}
           </div>
           {submittedNotice && (
-            <p className="text-xs font-medium text-blue-800">
+            <p className="text-xs font-medium text-sky-800">
               Thank you — your review has been published under {selectedState}.
             </p>
           )}
@@ -296,7 +296,7 @@ export function StateReviewsSection({
             <div className="flex justify-end">
               <button
                 type="submit"
-                className="px-5 py-2.5 text-sm font-semibold text-white bg-blue-700 rounded-lg hover:bg-blue-800 transition-colors"
+                className="px-5 py-2.5 text-sm font-semibold text-white bg-sky-700 rounded-lg hover:bg-sky-800 transition-colors"
               >
                 Publish Review
               </button>
@@ -339,7 +339,7 @@ export function StateReviewsSection({
                     <p className="font-semibold text-slate-900 inline-flex items-center gap-1.5">
                       <span>{review.reviewerName}</span>
                       {review.verifiedBooking && (
-                        <span className="inline-flex items-center gap-0.5 text-blue-700 font-medium">
+                        <span className="inline-flex items-center gap-0.5 text-sky-700 font-medium">
                           <Check className="w-3.5 h-3.5" />
                           Verified
                         </span>
@@ -355,7 +355,7 @@ export function StateReviewsSection({
                     onClick={() => onToggleHelpful(review.id)}
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
                       voted
-                        ? 'border-blue-700 bg-blue-50 text-blue-800'
+                        ? 'border-sky-700 bg-sky-50 text-sky-800'
                         : 'border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                     }`}
                   >
