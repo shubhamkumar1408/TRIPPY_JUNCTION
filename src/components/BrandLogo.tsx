@@ -1,7 +1,7 @@
 import { COMPANY_INFO } from '../data/travelData';
 
 export const BRAND_LOGO_SRC =
-  '/assets/aistudio/WhatsApp_Image_2026-12-07_at_1.01.26_PM_cc88a0fd.jpeg';
+  './assets/aistudio/WhatsApp_Image_2026-12-07_at_1.01.26_PM_cc88a0fd.jpeg';
 
 interface BrandLogoProps {
   variant?: 'horizontal' | 'full';

@@ -18,8 +18,8 @@ export const COMPANY_INFO = {
   hours: 'Mon – Sun · 9:30 AM to 8:30 PM IST',
 };
 
-export const HERO_IMAGE = '/src/assets/images/hero_himalayan_ridge_1796563937157.jpg';
-export const NOIDA_DESK_IMAGE = '/src/assets/images/noida_travel_desk_1796563938670.jpg';
+export const HERO_IMAGE = './src/assets/images/hero_himalayan_ridge_1796563937157.jpg';
+export const NOIDA_DESK_IMAGE = './src/assets/images/noida_travel_desk_1796563938670.jpg';
 
 export const STAY_TIER_PRICING: Record<StayTier, { nightlyPerPerson: number; note: string }> = {
   'Boutique Homestay': {
@@ -57,7 +57,7 @@ export const STATE_OVERVIEWS: Record<StateSlug, StateOverview> = {
     tagline: 'Ganga riverbanks, cedar ridges & Himalayan meadows',
     description:
       'From Rishikesh rafting rapids and Mussoorie ridge walks to Kumaon lakes and Corbett safaris, Uttarakhand pairs spiritual calm with crisp mountain trails just 5–7 hours from Noida.',
-    image: '/src/assets/images/dest_uttarakhand_1796563936839.jpg',
+    image: './src/assets/images/dest_uttarakhand_1796563936839.jpg',
     bestMonths: 'March – June & September – December',
     ncrTravelTime: '5.5 hrs by road from Noida Sector 76',
     signatureCircuits: ['Rishikesh – Mussoorie – Landour', 'Nainital – Bhimtal – Jim Corbett', 'Auli – Joshimath – Chopta'],
@@ -114,7 +114,7 @@ export const STATE_OVERVIEWS: Record<StateSlug, StateOverview> = {
     tagline: 'Sandstone citadels, lake palaces & Thar desert dunes',
     description:
       'Step into Jaipur’s royal courtyards, Udaipur’s marble lakes, Jodhpur’s blue alleys, and Jaisalmer’s golden dunes with curated heritage havelis and private chauffeured routes.',
-    image: '/src/assets/images/dest_rajasthan_1796563937377.jpg',
+    image: './src/assets/images/dest_rajasthan_1796563937377.jpg',
     bestMonths: 'October – March',
     ncrTravelTime: '4.5 hrs via Delhi–Mumbai Expressway to Jaipur',
     signatureCircuits: ['Jaipur – Pushkar – Udaipur', 'Jodhpur – Jaisalmer Thar Loop', 'Ranthambore – Jaipur Heritage'],
@@ -171,7 +171,7 @@ export const STATE_OVERVIEWS: Record<StateSlug, StateOverview> = {
     tagline: 'Deodar valleys, high mountain passes & Tibetan monasteries',
     description:
       'Traverse apple orchards in Manali, colonial trails in Shimla, paragliding skies in Bir Billing, and stark moonscapes across Spiti Valley with altitude-acclimatized routing.',
-    image: '/src/assets/images/dest_himachal_1796563938390.jpg',
+    image: './src/assets/images/dest_himachal_1796563938390.jpg',
     bestMonths: 'March – June & September – January',
     ncrTravelTime: '7.5 hrs via Chandigarh Expressway to Shimla',
     signatureCircuits: ['Shimla – Manali – Solang', 'Dharamshala – McLeodganj – Bir', 'Kinnaur – Spiti High-Altitude Loop'],
@@ -238,7 +238,7 @@ export const PACKAGES: TravelPackage[] = [
     routeSummary: 'Noida / Delhi → Rishikesh (2N) → Mussoorie & Landour (2N) → Return',
     bestSeason: 'Feb – Jun · Sep – Dec',
     groupSize: '2 to 8 travellers',
-    image: '/src/assets/images/dest_uttarakhand_1796563936839.jpg',
+    image: './src/assets/images/dest_uttarakhand_1796563936839.jpg',
     highlights: [
       'Private AC Innova Crysta pickup directly from Noida Sector 76 or Delhi',
       '16 km Shivpuri river rafting & evening Ganga Aarti at Parmarth Niketan',
@@ -321,7 +321,7 @@ export const PACKAGES: TravelPackage[] = [
     routeSummary: 'Noida → Jim Corbett (2N) → Nainital & Sattal (2N) → Return',
     bestSeason: 'Oct – Jun',
     groupSize: '2 to 10 travellers',
-    image: '/src/assets/images/hero_himalayan_ridge_1796563937157.jpg',
+    image: './src/assets/images/hero_himalayan_ridge_1796563937157.jpg',
     highlights: [
       'Confirmed morning 4x4 open gypsy safari in Bijrani or Jhirna zone',
       'Boating at Naini Lake & quiet pine kayak session in Sattal',
@@ -404,7 +404,7 @@ export const PACKAGES: TravelPackage[] = [
     routeSummary: 'Noida → Rishikesh (1N) → Joshimath & Auli (2N) → Chopta (2N)',
     bestSeason: 'Dec – Jun · Sep – Nov',
     groupSize: '2 to 6 travellers',
-    image: '/src/assets/images/hero_himalayan_ridge_1796563937157.jpg',
+    image: './src/assets/images/hero_himalayan_ridge_1796563937157.jpg',
     highlights: [
       'Witness the Bhagirathi–Alaknanda sangam at Devprayag',
       'Auli gondola ride facing Nanda Devi (7,816m)',
@@ -497,7 +497,7 @@ export const PACKAGES: TravelPackage[] = [
     routeSummary: 'Noida → Jaipur (2N) → Pushkar (1N) → Udaipur (2N) → Return',
     bestSeason: 'Oct – Mar',
     groupSize: '2 to 8 travellers',
-    image: '/src/assets/images/dest_rajasthan_1796563937377.jpg',
+    image: './src/assets/images/dest_rajasthan_1796563937377.jpg',
     highlights: [
       'Heritage haveli stays in Jaipur & lakeside boutique stay in Udaipur',
       'Sunrise Amber Fort tour with Panna Meena Stepwell & Hawa Mahal',
@@ -590,7 +590,7 @@ export const PACKAGES: TravelPackage[] = [
     routeSummary: 'Jodhpur (2N) → Jaisalmer Fort (1N) → Sam Sand Dunes Camp (1N)',
     bestSeason: 'Oct – Feb',
     groupSize: '2 to 8 travellers',
-    image: '/src/assets/images/dest_rajasthan_1796563937377.jpg',
+    image: './src/assets/images/dest_rajasthan_1796563937377.jpg',
     highlights: [
       'Private guided tour of towering Mehrangarh Fort & Jaswant Thada',
       'Stay inside or beside Jaisalmer’s 12th-century living Sonar Quila',
@@ -673,7 +673,7 @@ export const PACKAGES: TravelPackage[] = [
     routeSummary: 'Noida → Ranthambore (2N) → Jaipur (1N) → Noida',
     bestSeason: 'Oct – Jun',
     groupSize: '2 to 6 travellers',
-    image: '/src/assets/images/dest_rajasthan_1796563937377.jpg',
+    image: './src/assets/images/dest_rajasthan_1796563937377.jpg',
     highlights: [
       '2 confirmed safari drives in Ranthambore National Park',
       'UNESCO Ranthambore Fort climb overlooking Padam Talao',
@@ -745,7 +745,7 @@ export const PACKAGES: TravelPackage[] = [
     routeSummary: 'Noida → Shimla (2N) → Kullu & Manali (3N) → Return',
     bestSeason: 'All Year (Snow Dec – Feb · Pleasant Mar – Jun)',
     groupSize: '2 to 10 travellers',
-    image: '/src/assets/images/dest_himachal_1796563938390.jpg',
+    image: './src/assets/images/dest_himachal_1796563938390.jpg',
     highlights: [
       'Walk Shimla’s heritage Ridge, Jakhu Forest & Kufri viewpoints',
       'Cross the 9 km Atal Tunnel into snowy Lahaul & Sissu Waterfall',
@@ -838,7 +838,7 @@ export const PACKAGES: TravelPackage[] = [
     routeSummary: 'Noida → Dharamshala / McLeodganj (2N) → Bir Billing (2N) → Return',
     bestSeason: 'Mar – Jun · Sep – Dec',
     groupSize: '2 to 8 travellers',
-    image: '/src/assets/images/dest_himachal_1796563938390.jpg',
+    image: './src/assets/images/dest_himachal_1796563938390.jpg',
     highlights: [
       'Visit Tsuglagkhang Dalai Lama Monastery & St. John in the Wilderness',
       'Easy pine hike to Bhagsu Waterfall & Naddi Sunset Point',
@@ -920,7 +920,7 @@ export const PACKAGES: TravelPackage[] = [
     routeSummary: 'Shimla (1N) → Sangla/Kalpa (2N) → Tabo & Kaza (3N) → Manali (1N)',
     bestSeason: 'May – Oct',
     groupSize: '2 to 6 travellers',
-    image: '/src/assets/images/dest_himachal_1796563938390.jpg',
+    image: './src/assets/images/dest_himachal_1796563938390.jpg',
     highlights: [
       'Gradual altitude acclimatization via Shimla–Kinnaur–Tabo route',
       'Postcard stops at Key Monastery, Kibber, Langza & Hikkim Post Office',
